@@ -6,6 +6,7 @@ import Loading from './Loading.jsx';
 import SavedSpells from './SavedSpells.jsx';
 import SearchBar from './SearchBar.jsx';
 import {getSpells} from '../api/spells.js'
+import { SlidersHorizontal, ChevronDown } from 'lucide-react';
 
 export default function Main(props){
     const [searched, setSearched] = React.useState('');
@@ -123,6 +124,8 @@ export default function Main(props){
         />
     ));
 
+    const filterCount = spellFilter.classes.length + spellFilter.levels.length + spellFilter.schools.length;
+
     return(
         <div className={`container${filtersVisible ? '' : ' filters-collapsed'}`}>
             {props.showOverlay && <SavedSpells
@@ -135,15 +138,25 @@ export default function Main(props){
                 removePreparedSpell={props.removePreparedSpell}
                 canEditSavedSpells={props.canEditSavedSpells}
             />}
-            <button
-                type='button'
-                className='filter-toggle'
-                aria-expanded={filtersVisible}
-                aria-controls='spell-filters'
-                onClick={() => setFiltersVisible(visible => !visible)}
-            >
-                {filtersVisible ? 'Hide filters' : 'Show filters'}
-            </button>
+            <div className='filters-header'>
+                <button
+                    type='button'
+                    className='filter-toggle'
+                    aria-expanded={filtersVisible}
+                    aria-controls='spell-filters'
+                    onClick={() => setFiltersVisible(visible => !visible)}
+                >
+                    <SlidersHorizontal />
+                    Filters
+                    <ChevronDown
+                        className={`expander-icon ${filtersVisible ? '' : 'is-expanded'}`}
+                        aria-hidden='true'
+                    />
+                </button>
+                <p className='filter-count'>
+                    {filterCount} Active
+                </p>
+            </div>
             <aside
                 id='spell-filters'
                 className='filter-sidebar'

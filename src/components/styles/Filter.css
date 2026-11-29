@@ -70,7 +70,6 @@
     font-weight: 600;
     font-size: 16px;
     align-self: flex-start;
-    font-family: sans-serif;
     margin: 0;
 }
 .clear-btn,
@@ -116,6 +115,9 @@
     opacity: 0.4;
     cursor: not-allowed;
     pointer-events: none;
+}
+.header-filters h3{
+    color: var(--color-text-primary);
 }
 @media screen and (max-width: 760px){
     .filter-label{

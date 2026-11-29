@@ -43,6 +43,7 @@
     /* Overlay */
     --overlay-close-btn: #D31414;
     --overlay-text: #FFFFFF;
+    
 }
 
 [data-theme='dark'] {

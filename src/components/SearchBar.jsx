@@ -1,6 +1,6 @@
 import React from 'react'
 import './styles/SearchBar.css'
-import { Search} from 'lucide-react';
+import { Search } from 'lucide-react';
 
 export default function SearchBar(props) {
     const [searchInput, setSearchInput] = React.useState('')
@@ -21,7 +21,7 @@ export default function SearchBar(props) {
                     className='search-bar'
                     type='text'
                     name='search bar'
-                    placeholder='Search...'
+                    placeholder='Search spells by name...'
                     aria-label='Search spells'
                     onChange={handleChange}
                     value={searchInput}

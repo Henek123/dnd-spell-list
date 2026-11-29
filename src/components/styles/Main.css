@@ -18,20 +18,23 @@
     grid-template-columns: max-content minmax(0, 1fr);
     grid-template-areas:
         "toggle search"
-        ". spells";
+        "spells spells";
 }
 .filter-toggle{
+    display:flex;
+    justify-content: space-between;
     grid-area: toggle;
     align-self: center;
     justify-self: start;
-    padding: 0.55rem 0.85rem;
+    padding: 0.5em;
     border: 2px solid var(--color-border);
-    border-radius: 5px;
-    background-color: var(--color-surface);
-    color: var(--color-text-primary);
+    border-radius: 10px;
+    background-color: var(--color-accent-subtle);
+    color: var(--color-primary);
     cursor: pointer;
     font: inherit;
     transition: all 200ms ease;
+    font-weight: 600;
 }
 .filter-toggle:hover,
 .filter-toggle:focus-visible{
@@ -49,7 +52,7 @@
     max-height: calc(100vh - calc(var(--header-height) + 36px));
     overflow-y: auto;
     overflow-x: hidden;
-    padding: 1em;
+    padding-top: 1em;
 }
 .spell-list{
     grid-area: spells;
@@ -80,6 +83,28 @@ body{
     text-align: center;
     margin-top: 2rem;
     color: var(--color-text-primary);
+}
+.expander-icon {
+    transition: transform 500ms ease;
+}
+.expander-icon.is-expanded {
+    transform: rotate(180deg);
+    transition: transform 500ms ease-in-out;
+}
+.filters-header{
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+}
+.filter-count{
+    margin-left: 1em;
+    margin-bottom: 0.5em;
+    font-size: 0.8em;
+    background-color: var(--color-accent-subtle);
+    padding: 0.2em 0.5em;
+    border-radius: 0.5em;
+    color: var(--color-primary);
+    font-weight: 600;
 }
 @media screen and (max-width: 760px){
     .container,

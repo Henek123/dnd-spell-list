@@ -1,5 +1,4 @@
 .spell-card{
-    font-family: Verdana, Tahoma, sans-serif;
     width: 28%;
     min-width: 260px;
     background-color: var(--color-surface);
@@ -99,7 +98,6 @@
 .expander-icon {
     transition: transform 200ms ease;
 }
-
 .expander-icon.is-expanded {
     transform: rotate(180deg);
     transition: transform 350ms ease-in-out;
