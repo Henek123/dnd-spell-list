@@ -1,16 +1,16 @@
 {
   "files": {
-    "main.css": "/dnd-spell-list/static/css/main.40e312bc.css",
-    "main.js": "/dnd-spell-list/static/js/main.e4d56480.js",
+    "main.css": "/dnd-spell-list/static/css/main.be578fff.css",
+    "main.js": "/dnd-spell-list/static/js/main.45cd6287.js",
     "static/js/453.8994af9a.chunk.js": "/dnd-spell-list/static/js/453.8994af9a.chunk.js",
     "static/media/logo.svg": "/dnd-spell-list/static/media/logo.2ecfc4c2da5343e8906482d3d1aafb33.svg",
     "index.html": "/dnd-spell-list/index.html",
-    "main.40e312bc.css.map": "/dnd-spell-list/static/css/main.40e312bc.css.map",
-    "main.e4d56480.js.map": "/dnd-spell-list/static/js/main.e4d56480.js.map",
+    "main.be578fff.css.map": "/dnd-spell-list/static/css/main.be578fff.css.map",
+    "main.45cd6287.js.map": "/dnd-spell-list/static/js/main.45cd6287.js.map",
     "453.8994af9a.chunk.js.map": "/dnd-spell-list/static/js/453.8994af9a.chunk.js.map"
   },
   "entrypoints": [
-    "static/css/main.40e312bc.css",
-    "static/js/main.e4d56480.js"
+    "static/css/main.be578fff.css",
+    "static/js/main.45cd6287.js"
   ]
 }
