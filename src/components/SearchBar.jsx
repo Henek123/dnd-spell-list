@@ -28,9 +28,26 @@ export default function SearchBar(props) {
                 />
                 <button type='button' className='search-clear-btn' aria-label='Clear search' onClick={clearSearch}>×</button>
             </div>
-            <p className='spell-count'>
-                {searchInput ? `Found ${props.spellCount} spells` : `Showing ${props.spellCount} spells` }
-            </p>
+            <div className='search-controls'>
+                <p className='spell-count'>
+                    {searchInput ? `Found ${props.spellCount} spells` : `Showing ${props.spellCount} spells` }
+                </p>
+                <span className='sorting'>
+                    <label htmlFor="spell-sorting">Sort by: </label>
+                    <select 
+                        name="spell-sorting" 
+                        className="spell-sorting" 
+                        id="spell-sorting" 
+                        value={props.sortOption} 
+                        onChange={e => props.setSortOption(e.target.value)}
+                        >
+                        <option value="name-asc">Name (A-Z)</option>
+                        <option value="name-desc">Name (Z-A)</option>
+                        <option value="level-asc">Level (Low to High)</option>
+                        <option value="level-desc">Level (High to Low)</option>
+                    </select>
+                </span>
+            </div>
         </section>
   )
 }

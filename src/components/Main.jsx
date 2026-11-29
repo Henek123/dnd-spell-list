@@ -22,6 +22,19 @@ export default function Main(props){
     const [isClassLoading, setIsClassLoading] = React.useState(false);
     const [classLoadError, setClassLoadError] = React.useState(null);
     const [filtersVisible, setFiltersVisible] = React.useState(true);
+    const [sortOption, setSortOption] = React.useState('name-asc');
+
+    const updateSpellFilter = React.useCallback(nextFilter => {
+        setSpellFilter(previous => {
+            const sameClasses = previous.classes.length === nextFilter.classes.length &&
+                previous.classes.every((className, index) => className === nextFilter.classes[index]);
+
+            return {
+                ...nextFilter,
+                classes: sameClasses ? previous.classes : nextFilter.classes
+            };
+        });
+    }, []);
 
     React.useEffect(() => {
         let cancelled = false;
@@ -60,11 +73,6 @@ export default function Main(props){
         Promise.all(spellFilter.classes.map(className => getSpells({className})))
             .then(classSpellLists => {
                 if (!cancelled) {
-                    if (classSpellLists.length === 0) {
-                        setClassSpells([]);
-                        return;
-                    }
-
                     // Collect spells from ANY selected class (union)
                     const spellsByIndex = new Map();
                     classSpellLists.forEach(spellList => {
@@ -93,18 +101,35 @@ export default function Main(props){
     const availableSpells = spellFilter.classes.length > 0
         ? classSpells || []
         : spellSummaries;
-    const visibleSpells = [...availableSpells]
+        
+    const visibleSpells = availableSpells
         .filter(spell =>
             (spellFilter.levels.length === 0 || spellFilter.levels.includes(spell.level)) &&
             (spellFilter.schools.length === 0 || (spell.school && spellFilter.schools.includes(spell.school.name))) &&
             spell.name.toLowerCase().includes(searched)
         )
-        .sort((a, b) => a.level - b.level || a.name.localeCompare(b.name))
+        .sort((a, b) => {
+            switch (sortOption) {
+                case 'name-asc':
+                    return a.name.localeCompare(b.name);
+                case 'name-desc':
+                    return b.name.localeCompare(a.name);
+                case 'level-asc':
+                    return a.level - b.level;
+                case 'level-desc':
+                    return b.level - a.level;
+                default:
+                    return 0;
+            }
+        });
 
     React.useEffect(() => {
-        document.body.style.overflow = props.showOverlay ? 'hidden' : '';
+        if (!props.showOverlay) return undefined;
+
+        const previousOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
         return () => {
-            document.body.style.overflow = '';
+            document.body.style.overflow = previousOverflow;
         };
     }, [props.showOverlay]);
 
@@ -142,11 +167,12 @@ export default function Main(props){
                 <button
                     type='button'
                     className='filter-toggle'
+                    aria-label={filtersVisible ? 'Hide filters' : 'Show filters'}
                     aria-expanded={filtersVisible}
                     aria-controls='spell-filters'
                     onClick={() => setFiltersVisible(visible => !visible)}
                 >
-                    <SlidersHorizontal />
+                    <SlidersHorizontal aria-hidden='true' />
                     Filters
                     <ChevronDown
                         className={`expander-icon ${filtersVisible ? '' : 'is-expanded'}`}
@@ -163,9 +189,9 @@ export default function Main(props){
                 aria-label='Spell filters'
                 hidden={!filtersVisible}
             >
-                <Filter handleClick={setSpellFilter} />
+                <Filter handleClick={updateSpellFilter} />
             </aside>
-            <SearchBar searched={searched} setSearched={setSearched} spellCount={list.length} />
+            <SearchBar sortOption={sortOption} setSortOption={setSortOption} searched={searched} setSearched={setSearched} spellCount={list.length} />
             <section className='spell-list'>
                 {(isLoading || isClassLoading) && <Loading />}
                 {(loadError || classLoadError) &&

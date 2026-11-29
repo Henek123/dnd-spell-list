@@ -32,6 +32,7 @@ function renderMain(overrides = {}) {
 }
 
 beforeEach(() => {
+  jest.clearAllMocks();
   getCachedSpell.mockImplementation(index => {
     const spell = spellList.find(item => item.index === index);
     return spell ? {...spell, school: {name: 'Evocation'}} : null;
@@ -118,6 +119,39 @@ test('shows spells from any selected class (union logic)', async () => {
     expect(screen.getByText('Magic Missile')).toBeInTheDocument();
     expect(screen.getByText('Cure Wounds')).toBeInTheDocument();
   });
+});
+
+test('does not reload class spells when only level or school filters change', async () => {
+  renderMain();
+  await screen.findByText('Fireball');
+
+  fireEvent.click(screen.getByRole('button', {name: 'Wizard'}));
+  await waitFor(() => expect(getSpells).toHaveBeenCalledWith({className: 'wizard'}));
+  await waitFor(() => expect(screen.queryByText('Loading...')).not.toBeInTheDocument());
+  expect(screen.getByText('Fireball')).toBeInTheDocument();
+
+  fireEvent.click(screen.getByRole('button', {name: 'Level 3'}));
+  fireEvent.click(screen.getByRole('button', {name: 'Evocation'}));
+
+  expect(getSpells.mock.calls.filter(([options]) => options && options.className)).toHaveLength(1);
+  expect(screen.getByText('Fireball')).toBeInTheDocument();
+  expect(screen.queryByText('Mage Hand')).not.toBeInTheDocument();
+});
+
+test('restores the previous body overflow after the saved spells overlay closes', async () => {
+  const originalOverflow = document.body.style.overflow;
+  document.body.style.overflow = 'scroll';
+
+  try {
+    const {unmount} = renderMain({showOverlay: true});
+    await screen.findByText('Fireball');
+    expect(document.body.style.overflow).toBe('hidden');
+
+    unmount();
+    expect(document.body.style.overflow).toBe('scroll');
+  } finally {
+    document.body.style.overflow = originalOverflow;
+  }
 });
 
 test('shows spells from any selected school (union logic)', async () => {
