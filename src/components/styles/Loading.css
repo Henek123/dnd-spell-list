@@ -18,7 +18,7 @@
     width: 60px;
     height: 60px;
     border-radius: 100%;
-    border: 15px solid var(--color-accent-subtle);
+    border: var(--spacing-md) solid var(--color-accent-subtle);
     border-bottom-color: var(--color-primary);
     animation: spin 1.5s ease-in-out infinite;
 }

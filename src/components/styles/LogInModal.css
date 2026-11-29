@@ -1,15 +1,15 @@
 :root{
-    --modalWidth: 20%;
+    --modal-width: 20%;
 }
-
 .modal{
+    color: var(--color-text-primary);
     position: fixed;
     width: min(90vw, 420px);
     top: 200px;
     height: 360px;
-    background-color:rgb(235, 235, 235);
+    background-color: var(--color-bg);
     border-radius: 10px;
-    border: solid 2px black;
+    border: solid 2px var(--color-border);
     text-align: center;
     padding: 15px 0;
     display: flex;
@@ -22,38 +22,53 @@
     font-size: 18px;
     height: 2em;
     border-radius: 4px;
-    border: solid black 2px;
+    border: solid var(--color-border) 2px;
     margin: 0.5em;
     width: 80%;
-    box-shadow: 2px 2px 5px grey;
+    transition: border-color 200ms ease;
+}
+.modal input:focus{
+    outline: none;
+    border-color: var(--color-primary);
+}
+.modal input:focus-visible{
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
 }
 .modal button{
     cursor: pointer;
     width: 80%;
     height: 2em;
     margin: 0.5em;
-    color: white;
-    background-color: rgb(24, 168, 22);
+    color: var(--color-text-primary);
+    background-color: var(--color-surface);
     border: unset;
     border-radius: 20px;
     font-size: 18px;
     font-weight: 600;
 }
+.modal button:hover,
+.modal button:focus-visible{
+    background-color: var(--color-accent-subtle);
+    transition: background-color 200ms ease;
+}
 .modal .close-btn{
-    position: static;
+    position: relative;
     width: auto;
     height: auto;
     margin: 0;
     padding: 0 4px;
     background: transparent;
-    color: rgb(211, 20, 20);
+    color: var(--modal-close-btn);
     border: 0;
     box-shadow: none;
     font-size: 20px;
     line-height: 1;
+    transition: color 200ms ease;
 }
-.modal .close-btn:hover{
-    color: rgb(211, 20, 20);
+.modal .close-btn:hover,
+.modal .close-btn:focus-visible{
+    color: var(--modal-close-btn);
     background: transparent;
     border: 0;
 }
@@ -65,14 +80,17 @@
     border: 0;
     background: transparent;
     box-shadow: none;
-    color: rgb(50, 59, 76);
+    color: var(--color-text-primary);
     font-size: 16px;
     text-decoration: underline;
+    cursor: pointer;
+    transition: color 200ms ease;
 }
-.modal .switch-mode:hover{
-    color: rgb(50, 59, 76);
+.modal .switch-mode:hover,
+.modal .switch-mode:focus-visible{
     background: transparent;
     border: 0;
+    color: var(--color-primary);
 }
 .modal > p{
     cursor: pointer;
@@ -86,11 +104,10 @@
     z-index: 10;
 }
 .modal label{
-    display: block;
+    display: inline;
     font-weight: 600;
     text-align: left;
     width: 80%;
-    display: inline;
 }
 .modal form{
     display: flex;

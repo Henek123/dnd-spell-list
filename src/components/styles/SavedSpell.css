@@ -20,9 +20,9 @@
 }
 .hide-btn{
     position: absolute;
-    right: 20px;
-    top: 10px;
-    color: rgb(211, 20, 20);
+    right: var(--spacing-lg);
+    top: var(--spacing-md);
+    color: var(--overlay-close-btn);
     font-weight: 600;
     font-size: 28px;
     cursor: pointer;
@@ -35,14 +35,16 @@
     background: transparent;
     box-shadow: none;
     line-height: 1;
+    transition: color 200ms ease;
 }
-.hide-btn:hover{
-    color: rgb(211, 20, 20);
+.hide-btn:hover,
+.hide-btn:focus-visible{
+    color: var(--overlay-close-btn);
     background: transparent;
     border: 0;
 }
 .overlay-container h1{
-    color: whitesmoke;
+    color: var(--overlay-text);
     font-size: 28px;
     margin: unset;
 }
@@ -57,8 +59,11 @@
     box-shadow: none;
     color: inherit;
     font: inherit;
+    cursor: pointer;
+    transition: color 200ms ease;
 }
-.saved-level-toggle:hover{
+.saved-level-toggle:hover,
+.saved-level-toggle:focus-visible{
     color: inherit;
     background: transparent;
     border: 0;
@@ -68,17 +73,22 @@
     user-select: none;
 }
 .divider{
-    border: solid 2px;
+    border: solid 2px var(--color-border);
     width: 80%;
     border-radius: 2px;
-    margin: 10px;
+    margin: var(--spacing-md);
 }
 .remove-btn{
-    float: right;
     position: relative;
     top: -15px;
-    color: red;
+    color: var(--overlay-close-btn);
     cursor: pointer;
+    margin-left: auto;
+    transition: color 200ms ease;
+}
+.remove-btn:hover,
+.remove-btn:focus-visible{
+    color: var(--overlay-close-btn);
 }
 .disable-box-shadow{
     box-shadow: none;

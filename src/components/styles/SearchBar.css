@@ -17,7 +17,7 @@
 }
 .search-bar-container{
     margin: auto;
-    width: 43.5%;
+    width: 43.5%; /* Optimized for 1-row layout on desktop */
     min-width: 300px;
     height: 2em;
     border-radius: 20px;
@@ -44,11 +44,16 @@
     box-shadow: none;
     font-size: inherit;
     line-height: 1;
+    transition: color 200ms ease;
 }
 .search-clear-btn:hover{
     color: inherit;
     background: transparent;
     border: 0;
+}
+.search-clear-btn:focus-visible{
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
 }
 .search-bar:focus{
     outline: none;

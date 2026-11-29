@@ -1,5 +1,5 @@
 .container{
-    padding: 100px 24px 24px;
+    padding: calc(var(--header-height) + 20px) 24px 24px;
     box-sizing: border-box;
     display: grid;
     grid-template-columns: minmax(150px, 200px) minmax(0, 1fr);
@@ -12,7 +12,7 @@
     align-items: start;
     background-color: var(--color-bg);
     align-content: flex-start;
-    min-height: calc(100vh - 40px)
+    min-height: calc(100vh - var(--footer-height));
 }
 .filters-collapsed{
     grid-template-columns: max-content minmax(0, 1fr);
@@ -31,6 +31,7 @@
     color: var(--color-text-primary);
     cursor: pointer;
     font: inherit;
+    transition: all 200ms ease;
 }
 .filter-toggle:hover,
 .filter-toggle:focus-visible{
@@ -40,12 +41,12 @@
 .filter-sidebar{
     grid-area: sidebar;
     position: sticky;
-    top: 100px;
+    top: calc(var(--header-height) + 20px);
     align-self: start;
     min-width: 0;
     width: 100%;
     box-sizing: border-box;
-    max-height: calc(100vh - 116px);
+    max-height: calc(100vh - calc(var(--header-height) + 36px));
     overflow-y: auto;
     overflow-x: hidden;
     padding: 1em;
@@ -59,7 +60,7 @@
     justify-content: center;
     background-color: var(--color-bg);
     align-content: flex-start;
-    min-height: calc(100vh - 40px)
+    min-height: calc(100vh - var(--footer-height));
 }
 .filters{
     width: 100%;
@@ -84,7 +85,7 @@ body{
             "search"
             "sidebar"
             "spells";
-        padding: 96px 16px 16px;
+        padding: calc(var(--header-height) - 20px) 16px 16px;
     }
     .filter-sidebar{
         position: static;
