@@ -1,15 +1,15 @@
 .overlay{
     z-index: 2;
     background-color: rgba(34, 34, 34, 0.8);
-    top: 0;
-    bottom:0;
-    position:fixed;
-    overflow-y:scroll;
-    overflow-x:hidden;
-    margin-top: 80px;
+    top: 80px;
+    bottom: 0;
+    position: fixed;
+    overflow-y: scroll;
+    overflow-x: hidden;
+    left: 0;
+    right: 0;
     padding-top: 40px;
     width: 100%;
-    
 }
 .overlay-container{
     display: flex;

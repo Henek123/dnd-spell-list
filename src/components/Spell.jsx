@@ -94,7 +94,21 @@ export default function Spell(props){
         } else{
             props.removePreparedSpell(spellName);
         }
-    } 
+    }
+
+    function prepareTags(){
+        if(!spell) return '';
+        const tags = [];
+        if(spell.level !== undefined) tags.push(level(spell.level));
+        if(spell.school) tags.push(spell.school.name);
+        if(spell.ritual) tags.push('Ritual');
+        if(spell.classes) {
+            spell.classes.forEach((item) => {
+                tags.push(`${item.name}`);
+            });
+        }
+        return tags.map(tag => <span className='tag' key={tag}>{tag}</span>);
+    }
 
     return(
             <div ref={cardRef} className={`spell-card`}>
@@ -110,18 +124,7 @@ export default function Spell(props){
                         />}
                         <h2 className='spell-name'>{spellName}</h2>
                     </div>
-                    <span className='spell-level'>{level(spellLevel) + ' '}</span>
-                </div>
-                <div className='spell-card-subheader'>
-                    <div className='spell-school' aria-live='polite'>
-                        {spell && spell.school
-                            ? spell.school.name
-                            : loadError
-                                ? 'Unavailable'
-                                : 'Loading…'}
-                        {spell && spell.ritual && ' · Ritual'}
-                    </div>
-                    <div>
+                    <div className='spell-card-actions'>
                         {props.savedSpells.includes(spellName) ? 
                             <button
                                 type='button'
@@ -143,19 +146,11 @@ export default function Spell(props){
                                 <Bookmark/>
                             </button>
                         }
-                        <button
-                            type='button'
-                            className='expander'
-                            aria-expanded={visibility}
-                            aria-controls={detailsId}
-                            title={visibility ? 'Hide spell details' : 'Show spell details'}
-                            onClick={toggle}
-                        >
-                            <ChevronDown
-                                className={`expander-icon ${visibility ? 'is-expanded' : ''}`}
-                                aria-hidden='true'
-                            />
-                        </button>
+                    </div>                  
+                </div>
+                <div className='spell-card-subheader'>
+                    <div className='tags' aria-live='polite'>
+                        {prepareTags()}
                     </div>
                     {spell && <>
                         <hr className='spell-card-subheader-divider'/>
@@ -171,6 +166,19 @@ export default function Spell(props){
                                 <br/> {spell.duration}{!spell.concentration && '.'} {spell.concentration && 'Concentration.'}
                             </p>
                         </div>
+                            <button
+                                type='button'
+                                className='expander'
+                                aria-expanded={visibility}
+                                aria-controls={detailsId}
+                                title={visibility ? 'Hide spell details' : 'Show spell details'}
+                                onClick={toggle}
+                            >
+                                <ChevronDown
+                                    className={`expander-icon ${visibility ? 'is-expanded' : ''}`}
+                                    aria-hidden='true'
+                                />
+                            </button>
                     </>}
                 </div>
                 <div id={detailsId}>
@@ -186,7 +194,6 @@ export default function Spell(props){
                     </p>}
                     {spell && <>
                         <hr style={{margin: '1em 0'}} />
-                        
 
                         {spell.components ? <p><b>Components:</b> {spell.components.map((item, index) =>
                             `${item}${index === spell.components.length - 1 ? '.' : ', '}`
