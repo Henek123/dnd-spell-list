@@ -1,11 +1,11 @@
-import axios from "axios";
+import axios from 'axios';
 
-const apiVersion = "2024";
+const apiVersion = '2024';
 const api = axios.create({
   baseURL: `https://www.dnd5eapi.co/api/${apiVersion}`,
 });
 
-const spellCacheDuration = 1000 * 60 * 60 * 24 * 30;
+const spellCacheDuration = 1000 * 60 * 60 * 24;
 const spellRequests = new Map();
 
 export function normalizeSpell(spell) {
@@ -30,7 +30,7 @@ export function normalizeSpell(spell) {
 export async function getSpells({ className } = {}) {
   const endpoint = className
     ? `/classes/${encodeURIComponent(className)}/spells`
-    : "/spells";
+    : '/spells';
   const { data } = await api.get(endpoint);
   return data.results;
 }
@@ -45,7 +45,7 @@ function readCachedSpell(cacheKey) {
       return cachedSpell.data;
     }
   } catch (error) {
-    console.warn("Unable to read the spell cache.", error);
+    console.warn('Unable to read the spell cache.', error);
   }
   return null;
 }
@@ -60,7 +60,7 @@ function writeCachedSpell(cacheKey, spell) {
       })
     );
   } catch (error) {
-    console.warn("Unable to write the spell cache.", error);
+    console.warn('Unable to write the spell cache.', error);
   }
 }
 
@@ -70,7 +70,7 @@ export function getCachedSpell(index) {
 }
 
 export async function getSpell(index) {
-  if (!index) throw new Error("A spell index is required.");
+  if (!index) throw new Error('A spell index is required.');
 
   const cacheKey = `dnd5e-spell-${apiVersion}-v2:${index}`;
   const cachedSpell = getCachedSpell(index);

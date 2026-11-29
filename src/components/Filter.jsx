@@ -1,14 +1,14 @@
 import React from 'react'
-import "./styles/Filter.css"
+import './styles/Filter.css'
 
 export default function LevelFilter(props) {
   const [levelFilter, setLevelFilter] = React.useState(new Set());
   const [classFilter, setClassFilter] = React.useState(new Set());
   const {handleClick} = props;
 
-  const levels = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
-  const classes = ["bard", "cleric", "druid", "paladin", "sorcerer", "warlock", "wizard"];
-  const unavailablePaladinLevels = new Set(["0", "6", "7", "8", "9"]);
+  const levels = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+  const classes = ['bard', 'cleric', 'druid', 'paladin', 'sorcerer', 'warlock', 'wizard'];
+  const unavailablePaladinLevels = new Set(['0', '6', '7', '8', '9']);
 
   React.useEffect(() => {
     handleClick({
@@ -45,22 +45,22 @@ export default function LevelFilter(props) {
 
   function fillLevelButtons(){
     return levels.map(level => {
-      const disabled = classFilter.has("paladin") &&
+      const disabled = classFilter.has('paladin') &&
         unavailablePaladinLevels.has(level);
 
       return (
-        <span className="filter-btn" key={level}>
+        <span className='filter-btn' key={level}>
           <input
             checked={levelFilter.has(level)}
-            type="checkbox"
+            type='checkbox'
             id={`level-${level}`} 
             disabled={disabled}
-            className={disabled ? "disabled" : levelFilter.has(level) ? "toggled" : undefined}
+            className={disabled ? 'disabled' : levelFilter.has(level) ? 'toggled' : undefined}
             value={level} 
             onChange={setLevel}
           />
           <label htmlFor={`level-${level}`}>
-            {level > 0 ? `Level ${level}` : "Cantrips"}
+            {level > 0 ? `Level ${level}` : 'Cantrips'}
           </label>
         </span>
       )
@@ -69,17 +69,17 @@ export default function LevelFilter(props) {
 
   function fillClassButtons(){
     return classes.map(className => {
-      const disabled = className === "paladin" &&
+      const disabled = className === 'paladin' &&
         [...levelFilter].some(level => unavailablePaladinLevels.has(level));
 
       return (
-        <span className="filter-btn" key={className}>
+        <span className='filter-btn' key={className}>
           <input
             checked={classFilter.has(className)}
-            type="checkbox"
+            type='checkbox'
             id={`class-${className}`} 
             disabled={disabled}
-            className={disabled ? "disabled" : classFilter.has(className) ? "toggled" : undefined}
+            className={disabled ? 'disabled' : classFilter.has(className) ? 'toggled' : undefined}
             value={className} 
             onChange={setClass}
           />
@@ -92,17 +92,17 @@ export default function LevelFilter(props) {
   }
 
   return (
-    <div id="filters" className="filters">
-      <div className="filter-level">
-        <p className="filter-label">Level:</p>
+    <div id='filters' className='filters'>
+      <div className='filter-level'>
+        <p className='filter-label'>Level:</p>
           {fillLevelButtons()}
       </div>
-      <div className="filter-class">
-        <p className="filter-label">Class:</p>
+      <div className='filter-class'>
+        <p className='filter-label'>Class:</p>
         {fillClassButtons()}
       </div>
-      <div className="control-btns">
-        <button className="clear-btn" onClick={() => {
+      <div className='control-btns'>
+        <button className='clear-btn' onClick={() => {
           resetFilters()
         }}>
           Clear

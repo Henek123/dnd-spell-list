@@ -1,13 +1,13 @@
 import React from 'react'
-import { createUserWithEmailAndPassword } from "firebase/auth";
+import { createUserWithEmailAndPassword } from 'firebase/auth';
 
 export default function Register(props) {
 
   const [user, setUser] = React.useState(
     {
-      email: "",
-      password: "",
-      confirmPassword: "",
+      email: '',
+      password: '',
+      confirmPassword: '',
     }
   )
 
@@ -26,7 +26,7 @@ export default function Register(props) {
     setPasswordConfirmation(null);
     setRegistrationError(false);
     if(user.password !== user.confirmPassword){
-      setPasswordConfirmation("Passwords do not match.");
+      setPasswordConfirmation('Passwords do not match.');
       return;
     }
     setIsSubmitting(true);
@@ -48,41 +48,41 @@ export default function Register(props) {
   return (
       <form onSubmit={handleRegister}>
         <div className='wrapper'>
-          <label htmlFor="e-mail">Your e-mail</label>
-          <button type="button" className="close-btn" aria-label="Close" onClick={() => props.setShowLogInModal(false)}>×</button>
+          <label htmlFor='e-mail'>Your e-mail</label>
+          <button type='button' className='close-btn' aria-label='Close' onClick={() => props.setShowLogInModal(false)}>×</button>
         </div>
         <input 
-          id="e-mail"
-          type="email"
-          name="email"
+          id='e-mail'
+          type='email'
+          name='email'
           required
-          placeholder="e-mail"
+          placeholder='e-mail'
           onChange={handleChange}
           value={user.email}
         />
-        <label htmlFor="password">Password</label>
+        <label htmlFor='password'>Password</label>
         <input
-          minLength="6"
+          minLength='6'
           required 
-          type="password"
-          name="password"
-          placeholder="password"
+          type='password'
+          name='password'
+          placeholder='password'
           onChange={handleChange}
           value={user.password}
         />
-        <label htmlFor="confirm-password">Confirm password</label>
+        <label htmlFor='confirm-password'>Confirm password</label>
         <input
-          id="confirm-password"
+          id='confirm-password'
           required
-          type="password"
-          name="confirmPassword"
-          placeholder="confirm password"
+          type='password'
+          name='confirmPassword'
+          placeholder='confirm password'
           onChange={handleChange}
           value={user.confirmPassword}
         />
-        {passwordConfirmation && <p className="error">{passwordConfirmation}</p>}
-        {registrationError && <p className="error" role="alert">Couldn’t create an account. Check your email and password.</p>}
-        <button type="submit" disabled={isSubmitting}>{isSubmitting ? "Creating account…" : "Sign Up"}</button>
+        {passwordConfirmation && <p className='error'>{passwordConfirmation}</p>}
+        {registrationError && <p className='error' role='alert'>Couldn’t create an account. Check your email and password.</p>}
+        <button type='submit' disabled={isSubmitting}>{isSubmitting ? 'Creating account…' : 'Sign Up'}</button>
       </form>
   )
 }

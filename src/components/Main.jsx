@@ -1,14 +1,14 @@
-import React from "react"
-import Spell from "./Spell.jsx";
-import "./styles/Main.css"
-import Filter from "./Filter.jsx"
-import Loading from "./Loading.jsx";
-import SavedSpells from "./SavedSpells.jsx";
-import SearchBar from "./SearchBar.jsx";
-import {getSpells} from "../api/spells.js"
+import React from 'react'
+import Spell from './Spell.jsx';
+import './styles/Main.css'
+import Filter from './Filter.jsx'
+import Loading from './Loading.jsx';
+import SavedSpells from './SavedSpells.jsx';
+import SearchBar from './SearchBar.jsx';
+import {getSpells} from '../api/spells.js'
 
 export default function Main(props){
-    const [searched, setSearched] = React.useState("");
+    const [searched, setSearched] = React.useState('');
     const [spellSummaries, setSpellSummaries] = React.useState([]);
     const [isLoading, setIsLoading] = React.useState(true);
     const [loadError, setLoadError] = React.useState(null);
@@ -111,8 +111,7 @@ export default function Main(props){
     ));
 
     return(
-        <div className={`container${filtersVisible ? "" : " filters-collapsed"}`}>
-            {/* <p id="anchor"></p> */}
+        <div className={`container${filtersVisible ? '' : ' filters-collapsed'}`}>
             {props.showOverlay && <SavedSpells
                 spellList={spellSummaries}
                 savedSpells={props.savedSpells}
@@ -124,27 +123,27 @@ export default function Main(props){
                 canEditSavedSpells={props.canEditSavedSpells}
             />}
             <button
-                type="button"
-                className="filter-toggle"
+                type='button'
+                className='filter-toggle'
                 aria-expanded={filtersVisible}
-                aria-controls="spell-filters"
+                aria-controls='spell-filters'
                 onClick={() => setFiltersVisible(visible => !visible)}
             >
-                {filtersVisible ? "Hide filters" : "Show filters"}
+                {filtersVisible ? 'Hide filters' : 'Show filters'}
             </button>
             <aside
-                id="spell-filters"
-                className="filter-sidebar"
-                aria-label="Spell filters"
+                id='spell-filters'
+                className='filter-sidebar'
+                aria-label='Spell filters'
                 hidden={!filtersVisible}
             >
                 <Filter handleClick={setSpellFilter} />
             </aside>
             <SearchBar searched={searched} setSearched={setSearched} />
-            <section className="spell-list">
+            <section className='spell-list'>
                 {(isLoading || isClassLoading) && <Loading />}
                 {(loadError || classLoadError) &&
-                    <p role="alert">Couldn’t load spells: {(loadError || classLoadError).message}</p>}
+                    <p role='alert'>Couldn’t load spells: {(loadError || classLoadError).message}</p>}
                 {!isLoading && !isClassLoading && !loadError && !classLoadError &&
                     (list.length > 0 ? list : <h1>No Results</h1>)}
             </section>

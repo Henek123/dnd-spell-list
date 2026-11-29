@@ -1,11 +1,11 @@
-import { initializeApp } from "firebase/app";
-import { getAuth, onAuthStateChanged } from "firebase/auth";
+import { initializeApp } from 'firebase/app';
+import { getAuth, onAuthStateChanged } from 'firebase/auth';
 import './App.css';
-import Main from "./components/Main.jsx";
-import Header from "./components/Header.jsx";
+import Main from './components/Main.jsx';
+import Header from './components/Header.jsx';
 import React from 'react';
-import { getFirestore, doc, setDoc, getDoc } from "firebase/firestore";
-import Footer from "./components/Footer.jsx";
+import { getFirestore, doc, setDoc, getDoc } from 'firebase/firestore';
+import Footer from './components/Footer.jsx';
 
 const firebaseConfig = {
   apiKey: process.env.REACT_APP_API_KEY,
@@ -33,7 +33,7 @@ function App() {
   const [showOverlay, setShowOverlay] = React.useState(false);
   const [savedSpells, setSavedSpells] = React.useState([]);
   const [preparedSpells, setPreparedSpells] = React.useState([]);
-  const [theme, setTheme] = React.useState("light");
+  const [theme, setTheme] = React.useState('light');
 
   React.useEffect(() => onAuthStateChanged(
     auth,
@@ -65,8 +65,8 @@ function App() {
 
     async function loadUserSpells() {
       try {
-        const savedRef = doc(db, userUID, "saved-spells");
-        const preparedRef = doc(db, userUID, "prepared-spells");
+        const savedRef = doc(db, userUID, 'saved-spells');
+        const preparedRef = doc(db, userUID, 'prepared-spells');
         const [savedSnapshot, preparedSnapshot] = await Promise.all([
           getDoc(savedRef),
           getDoc(preparedRef)
@@ -75,7 +75,7 @@ function App() {
         const prepared = preparedSnapshot.exists() ? preparedSnapshot.data().prepared : [];
 
         if (!Array.isArray(saved) || !Array.isArray(prepared)) {
-          throw new Error("The saved spell data has an unexpected format.");
+          throw new Error('The saved spell data has an unexpected format.');
         }
 
         if (!cancelled) {
@@ -100,8 +100,8 @@ function App() {
     if (!userUID || loadedUserUID !== userUID) return;
 
     Promise.all([
-      setDoc(doc(db, userUID, "saved-spells"), {spells: savedSpells}),
-      setDoc(doc(db, userUID, "prepared-spells"), {prepared: preparedSpells})
+      setDoc(doc(db, userUID, 'saved-spells'), {spells: savedSpells}),
+      setDoc(doc(db, userUID, 'prepared-spells'), {prepared: preparedSpells})
     ])
       .then(() => setCloudDataError(null))
       .catch(error => setCloudDataError(error));
@@ -135,7 +135,7 @@ function App() {
     (!userUID || loadedUserUID === userUID);
 
   return (
-    <div data-theme={theme}>
+    <div data-theme={theme} id='main-container'>
       <Header
         showOverlay={showOverlay}
         toggleOverlay={toggleVisibility}
@@ -146,23 +146,23 @@ function App() {
         theme={theme}
         setTheme={setTheme}
       />
-      {(authError || cloudDataError) && <p className="app-error" role="alert">
+      {(authError || cloudDataError) && <p className='app-error' role='alert'>
         {authError
-          ? "Unable to check your sign-in status."
+          ? 'Unable to check your sign-in status.'
           : `Unable to load or save your spells: ${cloudDataError.message}`}
         {cloudDataError && userUID &&
-          <button type="button" onClick={() => {
+          <button type='button' onClick={() => {
             if (loadedUserUID !== userUID) {
               setLoadAttempt(attempt => attempt + 1);
             } else {
               setSaveAttempt(attempt => attempt + 1);
             }
           }}>
-            {loadedUserUID !== userUID ? "Retry loading" : "Retry saving"}
+            {loadedUserUID !== userUID ? 'Retry loading' : 'Retry saving'}
           </button>}
       </p>}
       {(authLoading || userDataLoading) &&
-        <p className="account-sync-status" role="status">Loading account data…</p>}
+        <p className='account-sync-status' role='status'>Loading account data…</p>}
       <Main
         savedSpells={savedSpells}
         addSavedSpell={addSavedSpell}

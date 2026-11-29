@@ -1,5 +1,5 @@
 import React from 'react'
-import "./styles/SavedSpell.css"
+import './styles/SavedSpell.css'
 import Spell from './Spell'
 
 export default function SavedSpells(props) {
@@ -15,7 +15,7 @@ export default function SavedSpells(props) {
 
     return Array.from({length: 10}, (_, level) => ({
       level,
-      title: level === 0 ? "Cantrips" : `Level ${level}`,
+      title: level === 0 ? 'Cantrips' : `Level ${level}`,
       spells: savedSpells.filter(spell => spell.level === level)
     }));
   }, [props.spellList, savedSpellNames]);
@@ -43,12 +43,12 @@ export default function SavedSpells(props) {
   }
 
   return (
-    <section className='overlay' role="dialog" aria-modal="true" aria-label="Saved spells">
-      <div className="overlay-container">
+    <section className='overlay' role='dialog' aria-modal='true' aria-label='Saved spells'>
+      <div className='overlay-container'>
         <button
-          type="button"
-          className="hide-btn"
-          aria-label="Close saved spells"
+          type='button'
+          className='hide-btn'
+          aria-label='Close saved spells'
           onClick={() => props.setShowOverlay(false)}
         >×</button>
         {levels.map(({level, title, spells}, index) => {
@@ -63,15 +63,15 @@ export default function SavedSpells(props) {
             <React.Fragment key={level}>
               <h1>
                 <button
-                  type="button"
-                  className="saved-level-toggle"
+                  type='button'
+                  className='saved-level-toggle'
                   aria-expanded={expanded}
                   onClick={() => setExpandedLevels(current => ({
                     ...current,
                     [level]: !current[level]
                   }))}
                 >
-                  {title} {expanded ? "↑" : "↓"}
+                  {title} {expanded ? '↑' : '↓'}
                 </button>
               </h1>
               {expanded && getSpellCards(spells)}

@@ -1,13 +1,13 @@
 import React from 'react'
-import { signInWithEmailAndPassword } from "firebase/auth";
-// import "./styles/Login.css"
+import { signInWithEmailAndPassword } from 'firebase/auth';
+// import './styles/Login.css'
 
 export default function Login(props) {
 
   const [user, setUser] = React.useState(
     {
-      email: "",
-      password: "",
+      email: '',
+      password: '',
     }
   )
 
@@ -44,31 +44,31 @@ export default function Login(props) {
   return (
       <form onSubmit={handleLogin}>
         <div className='wrapper'>
-          <label htmlFor="e-mail">Your e-mail</label>
-          <button type="button" className="close-btn" aria-label="Close" onClick={() => props.setShowLogInModal(false)}>×</button>
+          <label htmlFor='e-mail'>Your e-mail</label>
+          <button type='button' className='close-btn' aria-label='Close' onClick={() => props.setShowLogInModal(false)}>×</button>
         </div>
         <input 
-          id="e-mail"
-          type="email"
-          name="email"
+          id='e-mail'
+          type='email'
+          name='email'
           required
-          placeholder="e-mail"
+          placeholder='e-mail'
           onChange={handleChange}
           value={user.email}
         />
-        <label htmlFor="password">Password</label>
+        <label htmlFor='password'>Password</label>
         <input
-          id="password"
-          minLength="6"
+          id='password'
+          minLength='6'
           required 
-          type="password"
-          name="password"
-          placeholder="password"
+          type='password'
+          name='password'
+          placeholder='password'
           onChange={handleChange}
           value={user.password}
         />
-        {error && <p className="error" role="alert">Couldn’t sign in. Check your email and password.</p>}
-        <button type="submit" disabled={isSubmitting}>{isSubmitting ? "Signing in…" : "Log In"}</button>
+        {error && <p className='error' role='alert'>Couldn’t sign in. Check your email and password.</p>}
+        <button type='submit' disabled={isSubmitting}>{isSubmitting ? 'Signing in…' : 'Log In'}</button>
       </form>
   )
 }

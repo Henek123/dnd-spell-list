@@ -1,7 +1,7 @@
-import React from "react"
-import "./styles/Spell.css"
+import React from 'react'
+import './styles/Spell.css'
 import {UnmountClosed} from 'react-collapse';
-import {getCachedSpell, getSpell} from "../api/spells.js"
+import {getCachedSpell, getSpell} from '../api/spells.js'
 import { Bookmark, ChevronDown } from 'lucide-react';
 
 const diceRollRegex = /(\b\d+d\d+\b)/gi;
@@ -16,7 +16,7 @@ export default function Spell(props){
     const [spell, setSpell] = React.useState(() => getCachedSpell(props.spellIndex));
     const [visibility, setVisibility] = React.useState(false);
     const [isNearViewport, setIsNearViewport] = React.useState(
-        typeof window.IntersectionObserver === "undefined"
+        typeof window.IntersectionObserver === 'undefined'
     );
     const [isLoading, setIsLoading] = React.useState(false);
     const [loadError, setLoadError] = React.useState(null);
@@ -24,7 +24,7 @@ export default function Spell(props){
     const cardRef = React.useRef(null);
     React.useEffect(() => {
         const card = cardRef.current;
-        if (!card || typeof window.IntersectionObserver === "undefined") {
+        if (!card || typeof window.IntersectionObserver === 'undefined') {
             setIsNearViewport(true);
             return undefined;
         }
@@ -36,7 +36,7 @@ export default function Spell(props){
                     observer.disconnect();
                 }
             },
-            {rootMargin: "300px"}
+            {rootMargin: '300px'}
         );
         observer.observe(card);
         return () => observer.disconnect();
@@ -98,45 +98,45 @@ export default function Spell(props){
 
     return(
             <div ref={cardRef} className={`spell-card`}>
-                <div className="spell-card-header">
+                <div className='spell-card-header'>
                     <div>
                         {props.saved && <input
                             checked={isPrepared}
                             onChange={prepared}
-                            className="prepared"
-                            title="Is prepared"
-                            type="checkbox"
+                            className='prepared'
+                            title='Is prepared'
+                            type='checkbox'
                             disabled={!canEditSavedSpells}
                         />}
-                        <h2 className="spell-name">{spellName}</h2>
+                        <h2 className='spell-name'>{spellName}</h2>
                     </div>
-                    <span className="spell-level">{level(spellLevel) + " "}</span>
+                    <span className='spell-level'>{level(spellLevel) + ' '}</span>
                 </div>
-                <div className="spell-card-subheader">
-                    <div className="spell-school" aria-live="polite">
+                <div className='spell-card-subheader'>
+                    <div className='spell-school' aria-live='polite'>
                         {spell && spell.school
                             ? spell.school.name
                             : loadError
-                                ? "Unavailable"
-                                : "Loading…"}
-                        {spell && spell.ritual && " · Ritual"}
+                                ? 'Unavailable'
+                                : 'Loading…'}
+                        {spell && spell.ritual && ' · Ritual'}
                     </div>
                     <div>
                         {props.savedSpells.includes(spellName) ? 
                             <button
-                                type="button"
-                                title="Remove from saved spells"
+                                type='button'
+                                title='Remove from saved spells'
                                 aria-label={`Remove ${spellName} from saved spells`}
-                                className="saved add-remove-top" 
+                                className='saved add-remove-top' 
                                 onClick={() => {props.removeSavedSpell(spellName); if(isPrepared) props.removePreparedSpell(spellName)}}
                                 disabled={!canEditSavedSpells}
                             >
                                 <Bookmark/>
                             </button>:
                             <button
-                                type="button"
-                                title="Add to saved spells"
-                                className="not-saved add-remove-top"
+                                type='button'
+                                title='Add to saved spells'
+                                className='not-saved add-remove-top'
                                 onClick={() => props.addSavedSpell(spellName)}
                                 disabled={!canEditSavedSpells}
                             >
@@ -144,22 +144,22 @@ export default function Spell(props){
                             </button>
                         }
                         <button
-                            type="button"
-                            className="expander"
+                            type='button'
+                            className='expander'
                             aria-expanded={visibility}
                             aria-controls={detailsId}
-                            title={visibility ? "Hide spell details" : "Show spell details"}
+                            title={visibility ? 'Hide spell details' : 'Show spell details'}
                             onClick={toggle}
                         >
                             <ChevronDown
-                                className={`expander-icon ${visibility ? "is-expanded" : ""}`}
-                                aria-hidden="true"
+                                className={`expander-icon ${visibility ? 'is-expanded' : ''}`}
+                                aria-hidden='true'
                             />
                         </button>
                     </div>
                     {spell && <>
-                        <hr className="spell-card-subheader-divider"/>
-                        <div className="spell-card-subheader-bottom">
+                        <hr className='spell-card-subheader-divider'/>
+                        <div className='spell-card-subheader-bottom'>
                             <p><b>Casting Time:</b>
                                 <br/> {spell.casting_time}.
                             </p>
@@ -168,7 +168,7 @@ export default function Spell(props){
                             </p>
                             <p>
                                 <b>Duration:</b>
-                                <br/> {spell.duration}{!spell.concentration && '.'} {spell.concentration && "Concentration."}
+                                <br/> {spell.duration}{!spell.concentration && '.'} {spell.concentration && 'Concentration.'}
                             </p>
                         </div>
                     </>}
@@ -176,32 +176,32 @@ export default function Spell(props){
                 <div id={detailsId}>
                 <UnmountClosed isOpened={visibility}>
                     {visibility && isLoading && !spell && <p>Loading spell details...</p>}
-                    {loadError && <p role="alert">
-                        Couldn’t load spell details: {loadError.message}{" "}
+                    {loadError && <p role='alert'>
+                        Couldn’t load spell details: {loadError.message}{' '}
                         <button
-                            type="button"
-                            className="retry-button"
+                            type='button'
+                            className='retry-button'
                             onClick={() => setRetryCount(count => count + 1)}
                         >Retry</button>
                     </p>}
                     {spell && <>
-                        <hr style={{margin: "1em 0"}} />
+                        <hr style={{margin: '1em 0'}} />
                         
 
                         {spell.components ? <p><b>Components:</b> {spell.components.map((item, index) =>
                             `${item}${index === spell.components.length - 1 ? '.' : ', '}`
                         )}</p> :
                         <p><b>Components:</b> None</p>}
-                        <p><b>Materials:</b> {spell.material ? spell.material : "None."}</p>
-                        {spell.classes && <p style={{marginBottom: "1.5em"}}><b>Classes:</b> {spell.classes.map((item, index) =>
+                        <p><b>Materials:</b> {spell.material ? spell.material : 'None.'}</p>
+                        {spell.classes && <p style={{marginBottom: '1.5em'}}><b>Classes:</b> {spell.classes.map((item, index) =>
                             `${item.name}${index === spell.classes.length - 1 ? '.' : ', '}`
                         )}</p>}
 
-                        <div className="description">{spell.desc && spell.desc.map((element, index) => <p key={index}>{formatDescription(element)}</p>)}</div>
+                        <div className='description'>{spell.desc && spell.desc.map((element, index) => <p key={index}>{formatDescription(element)}</p>)}</div>
                         {spell.higher_level && spell.higher_level.length > 0 && <>
                             <h3>Higher Level:</h3>
                             <hr />
-                            <div className="description">{spell.higher_level.map((element, index) => <p key={index}>{formatDescription(element)}</p>)}</div>
+                            <div className='description'>{spell.higher_level.map((element, index) => <p key={index}>{formatDescription(element)}</p>)}</div>
                         </>}
                     </>}
                 </UnmountClosed>
