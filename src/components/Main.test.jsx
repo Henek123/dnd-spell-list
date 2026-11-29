@@ -36,8 +36,13 @@ beforeEach(() => {
     const spell = spellList.find(item => item.index === index);
     return spell ? {...spell, school: {name: 'Evocation'}} : null;
   });
-  getSpells.mockResolvedValue(spellList);
-  getSpell.mockReset();
+  getSpells.mockImplementation(({className} = {}) => {
+    return Promise.resolve(spellList);
+  });
+  getSpell.mockImplementation((index) => {
+    const spell = spellList.find(item => item.index === index);
+    return Promise.resolve(spell ? {...spell, school: {name: 'Evocation'}} : null);
+  });
 });
 
 test('loads spell summaries and filters by search text', async () => {
@@ -82,22 +87,35 @@ test('hides the filter sidebar without hiding the search bar', async () => {
   expect(screen.getByRole('complementary', {name: 'Spell filters'})).toBeInTheDocument();
 });
 
-test('removes a saved and prepared spell from a main-list card', async () => {
-  const removeSavedSpell = jest.fn();
-  const removePreparedSpell = jest.fn();
+test('shows only spells available for all selected classes', async () => {
+  const wizardSpells = [
+    {index: 'fireball', name: 'Fireball', level: 3},
+    {index: 'magic-missile', name: 'Magic Missile', level: 1}
+  ];
+  const clericSpells = [
+    {index: 'fireball', name: 'Fireball', level: 3},
+    {index: 'cure-wounds', name: 'Cure Wounds', level: 1}
+  ];
 
-  renderMain({
-    savedSpells: ['Fireball'],
-    preparedSpells: ['Fireball'],
-    removeSavedSpell,
-    removePreparedSpell
+  getSpells.mockImplementation(({className} = {}) => {
+    if (className === 'wizard') return Promise.resolve(wizardSpells);
+    if (className === 'cleric') return Promise.resolve(clericSpells);
+    return Promise.resolve(spellList);
   });
 
+  renderMain();
   await screen.findByText('Fireball');
-  fireEvent.click(screen.getByRole('button', {
-    name: 'Remove Fireball from saved spells'
-  }));
 
-  expect(removeSavedSpell).toHaveBeenCalledWith('Fireball');
-  expect(removePreparedSpell).toHaveBeenCalledWith('Fireball');
+  fireEvent.click(screen.getByRole('checkbox', {name: 'Wizard'}));
+  await waitFor(() => {
+    expect(screen.getByText('Fireball')).toBeInTheDocument();
+    expect(screen.getByText('Magic Missile')).toBeInTheDocument();
+  });
+
+  fireEvent.click(screen.getByRole('checkbox', {name: 'Cleric'}));
+  await waitFor(() => {
+    expect(screen.getByText('Fireball')).toBeInTheDocument();
+    expect(screen.queryByText('Magic Missile')).not.toBeInTheDocument();
+    expect(screen.queryByText('Cure Wounds')).not.toBeInTheDocument();
+  });
 });

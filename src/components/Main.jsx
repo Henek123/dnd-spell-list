@@ -58,10 +58,26 @@ export default function Main(props){
         Promise.all(spellFilter.classes.map(className => getSpells({className})))
             .then(classSpellLists => {
                 if (!cancelled) {
+                    if (classSpellLists.length === 0) {
+                        setClassSpells([]);
+                        return;
+                    }
+
+                    // Find spells that exist in ALL selected classes (intersection)
                     const spellsByIndex = new Map();
-                    classSpellLists.flat().forEach(spell => {
+                    classSpellLists[0].forEach(spell => {
                         spellsByIndex.set(spell.index, spell);
                     });
+
+                    for (let i = 1; i < classSpellLists.length; i++) {
+                        const currentClassIndices = new Set(classSpellLists[i].map(s => s.index));
+                        for (const [index] of spellsByIndex) {
+                            if (!currentClassIndices.has(index)) {
+                                spellsByIndex.delete(index);
+                            }
+                        }
+                    }
+
                     setClassSpells([...spellsByIndex.values()]);
                 }
             })
