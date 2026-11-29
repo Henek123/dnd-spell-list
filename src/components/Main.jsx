@@ -13,8 +13,8 @@ export default function Main(props){
     const [isLoading, setIsLoading] = React.useState(true);
     const [loadError, setLoadError] = React.useState(null);
     const [spellFilter, setSpellFilter] = React.useState({
-        level: null,
-        className: null
+        levels: [],
+        classes: []
     });
     const [classSpells, setClassSpells] = React.useState(null);
     const [isClassLoading, setIsClassLoading] = React.useState(false);
@@ -43,7 +43,7 @@ export default function Main(props){
     }, []);
 
     React.useEffect(() => {
-        if (!spellFilter.className) {
+        if (spellFilter.classes.length === 0) {
             setClassSpells(null);
             setClassLoadError(null);
             setIsClassLoading(false);
@@ -55,9 +55,15 @@ export default function Main(props){
         setClassLoadError(null);
         setIsClassLoading(true);
 
-        getSpells({className: spellFilter.className})
-            .then(spells => {
-                if (!cancelled) setClassSpells(spells);
+        Promise.all(spellFilter.classes.map(className => getSpells({className})))
+            .then(classSpellLists => {
+                if (!cancelled) {
+                    const spellsByIndex = new Map();
+                    classSpellLists.flat().forEach(spell => {
+                        spellsByIndex.set(spell.index, spell);
+                    });
+                    setClassSpells([...spellsByIndex.values()]);
+                }
             })
             .catch(error => {
                 if (!cancelled) setClassLoadError(error);
@@ -69,14 +75,14 @@ export default function Main(props){
         return () => {
             cancelled = true;
         };
-    }, [spellFilter.className]);
+    }, [spellFilter.classes]);
 
-    const availableSpells = spellFilter.className
+    const availableSpells = spellFilter.classes.length > 0
         ? classSpells || []
         : spellSummaries;
     const visibleSpells = [...availableSpells]
         .filter(spell =>
-            (spellFilter.level === null || spell.level === spellFilter.level) &&
+            (spellFilter.levels.length === 0 || spellFilter.levels.includes(spell.level)) &&
             spell.name.toLowerCase().includes(searched)
         )
         .sort((a, b) => a.level - b.level || a.name.localeCompare(b.name))

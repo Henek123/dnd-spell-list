@@ -2,7 +2,7 @@
     padding: 100px 24px 24px;
     box-sizing: border-box;
     display: grid;
-    grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+    grid-template-columns: minmax(150px, 200px) minmax(0, 1fr);
     grid-template-rows: auto 1fr;
     grid-template-areas:
         "toggle search"
@@ -47,6 +47,7 @@
     box-sizing: border-box;
     max-height: calc(100vh - 116px);
     overflow-y: auto;
+    overflow-x: hidden;
     padding: 1em;
 }
 .spell-list{

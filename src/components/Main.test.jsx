@@ -60,7 +60,7 @@ test("filters spell summaries by level without changing the source list", async 
   renderMain();
 
   await screen.findByText("Fireball");
-  fireEvent.click(screen.getByRole("button", {name: "3"}));
+  fireEvent.click(screen.getByRole("checkbox", {name: "Level 3"}));
 
   expect(screen.getByText("Fireball")).toBeInTheDocument();
   expect(screen.queryByText("Mage Hand")).not.toBeInTheDocument();

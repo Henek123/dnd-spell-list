@@ -3,75 +3,71 @@
     margin-left: auto;
     margin-right: auto;
     width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
     background-color: var(--color-surface);
     border-radius: 20px;
     border: solid 2px var(--color-border);
+    overflow-x: hidden;
 }
 .filter-level,
 .filter-class{
     display: flex;
-    flex-direction: row;
-    justify-content: space-around;
+    flex-direction: column;
     flex-wrap: wrap;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
     border-radius: 20px;
     background-color: var(--color-surface);
     min-height: 80px;
     max-width: 1700px;
     justify-content: space-around;
-    align-items: center;
+    align-items: flex-start;
     background-color: var(--color-surface);
     color: var(--color-text-primary);
-}
-.filter-level{
-    margin-bottom: 20px;
+    padding: 10px;
 }
 .filters button{
-    /* width: 120px; */
     cursor: pointer;
     margin: 0.5em;
     height: 40px;
-    font-size: 20px;
+    font-size: 16px;
     border-radius: 5px;
     border: 2px solid var(--color-border);
     background-color: var(--color-surface);
     color: var(--color-text-secondary);
     padding: 0 1em 0 1em;
 }
-.filters button:hover{
-    color: var(--color-primary);
-    background-color: var(--color-accent-subtle);
-    border: 2px solid var(--color-primary);
-}
-.filters .toggled{
-    color: var(--color-primary);
-    background-color: var(--color-accent-subtle);
-    border: 2px solid var(--color-primary);
-}
 .filter-label{
     font-weight: 600;
     font-size: 24px;
-    align-self: center;
-    font-family: sans-serif
-}
-.control-btns{
-    width: 80%;
-    margin: auto;
-    display: flex;
-    justify-content: center;
+    align-self: flex-start;
+    font-family: sans-serif;
+    margin: 0;
 }
 .clear-btn{
-    background-color: var(--color-accent-subtle)
-    ;
-    /* border-color: black; */
-    width: 100%;
-    min-width: 140px;
-    max-width: 420px;
+    background-color: var(--color-accent-subtle);
+    width: 50%;
+    min-width: 40px;
+    max-width: 200px;
 }
 .filters .disabled{
     opacity: 0.4;
     cursor: not-allowed;
     pointer-events: none;
     text-decoration: none;
+}
+.filter-btn{
+    border-radius: 5px;
+    color: var(--color-text-secondary);
+    padding: 0.2em;
+}
+.filter-btn:hover,
+.filter-btn input:hover,
+.filter-btn label:hover{
+    background-color: var(--color-accent-subtle);
+    cursor: pointer;
 }
 @media screen and (max-width: 760px){
     .filter-label{

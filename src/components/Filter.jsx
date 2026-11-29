@@ -2,54 +2,67 @@ import React from 'react'
 import "./styles/Filter.css"
 
 export default function LevelFilter(props) {
-  const [levelFilter, setLevelFilter] = React.useState(null);
-  const [classFilter, setClassFilter] = React.useState(null);
+  const [levelFilter, setLevelFilter] = React.useState(new Set());
+  const [classFilter, setClassFilter] = React.useState(new Set());
   const {handleClick} = props;
 
   const levels = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
   const classes = ["bard", "cleric", "druid", "paladin", "sorcerer", "warlock", "wizard"];
-  const unavailablePaladinLevels = ["0", "6", "7", "8", "9"];
+  const unavailablePaladinLevels = new Set(["0", "6", "7", "8", "9"]);
 
   React.useEffect(() => {
     handleClick({
-      level: levelFilter === null ? null : Number(levelFilter),
-      className: classFilter
+      levels: [...levelFilter].map(Number),
+      classes: [...classFilter]
     });
   }, [levelFilter, classFilter, handleClick])
 
   //resetting filters
   function resetFilters(){
-    setLevelFilter(null);
-    setClassFilter(null)
+    setLevelFilter(new Set());
+    setClassFilter(new Set());
   }
   
   //setting level filter
   function setLevel(event){
-    let value = event.target.value
-    setLevelFilter(prevState => prevState === value ? null : value)
+    const value = event.target.value;
+    setLevelFilter(previous => {
+      const next = new Set(previous);
+      next.has(value) ? next.delete(value) : next.add(value);
+      return next;
+    });
   }
 
   //setting class filter
   function setClass(event){
-    let value = event.target.value
-    setClassFilter(prevState => prevState === value ? null : value)
+    const value = event.target.value;
+    setClassFilter(previous => {
+      const next = new Set(previous);
+      next.has(value) ? next.delete(value) : next.add(value);
+      return next;
+    });
   }
 
   function fillLevelButtons(){
     return levels.map(level => {
-      const disabled = classFilter === "paladin" &&
-        unavailablePaladinLevels.includes(level);
+      const disabled = classFilter.has("paladin") &&
+        unavailablePaladinLevels.has(level);
 
       return (
-        <button 
-          key={level}
-          disabled={disabled}
-          aria-pressed={levelFilter === level}
-          className={disabled ? "disabled" : levelFilter === level ? "toggled" : undefined}
-          value={level} 
-          onClick={setLevel}>
-          {level > 0 ? level : "Cantrips"}
-        </button>
+        <span className="filter-btn" key={level}>
+          <input
+            checked={levelFilter.has(level)}
+            type="checkbox"
+            id={`level-${level}`} 
+            disabled={disabled}
+            className={disabled ? "disabled" : levelFilter.has(level) ? "toggled" : undefined}
+            value={level} 
+            onChange={setLevel}
+          />
+          <label htmlFor={`level-${level}`}>
+            {level > 0 ? `Level ${level}` : "Cantrips"}
+          </label>
+        </span>
       )
     })
   }
@@ -57,18 +70,23 @@ export default function LevelFilter(props) {
   function fillClassButtons(){
     return classes.map(className => {
       const disabled = className === "paladin" &&
-        unavailablePaladinLevels.includes(levelFilter);
+        [...levelFilter].some(level => unavailablePaladinLevels.has(level));
 
       return (
-        <button 
-          key={className}
-          disabled={disabled}
-          aria-pressed={classFilter === className}
-          className={disabled ? "disabled" : classFilter === className ? "toggled" : undefined}
-          value={className} 
-          onClick={setClass}>
-          {className.charAt(0).toUpperCase() + className.slice(1)}
-        </button>
+        <span className="filter-btn" key={className}>
+          <input
+            checked={classFilter.has(className)}
+            type="checkbox"
+            id={`class-${className}`} 
+            disabled={disabled}
+            className={disabled ? "disabled" : classFilter.has(className) ? "toggled" : undefined}
+            value={className} 
+            onChange={setClass}
+          />
+          <label htmlFor={`class-${className}`}>
+            {className.charAt(0).toUpperCase() + className.slice(1)}
+          </label>
+        </span>
       )
     })
   }
