@@ -28,6 +28,9 @@ export default function SearchBar(props) {
                 />
                 <button type='button' className='search-clear-btn' aria-label='Clear search' onClick={clearSearch}>×</button>
             </div>
+            <p className='spell-count'>
+                {searchInput ? `Found ${props.spellCount} spells` : `Showing ${props.spellCount} spells` }
+            </p>
         </section>
   )
 }

@@ -50,3 +50,8 @@
 .search-bar:focus{
     outline: none;
 }
+.spell-count{
+    margin-top: 10px;
+    font-size: 14px;
+    color: var(--color-text-secondary);
+}

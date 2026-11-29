@@ -52,18 +52,27 @@
     max-height: calc(100vh - calc(var(--header-height) + 36px));
     overflow-y: auto;
     overflow-x: hidden;
-    padding-top: 1em;
 }
 .spell-list{
     grid-area: spells;
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, max(300px, (100% - 2em) / 3)), 1fr));
+    gap: 1em;
     align-items: flex-start;
-    justify-content: center;
     background-color: var(--color-bg);
     align-content: flex-start;
     min-height: calc(100vh - var(--footer-height));
+}
+.spell-list > .spell-card{
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    margin: 0;
+}
+.spell-list > :not(.spell-card){
+    grid-column: 1 / -1;
+    justify-self: center;
 }
 .filters{
     width: 100%;
@@ -92,6 +101,7 @@ body{
     transition: transform 500ms ease-in-out;
 }
 .filters-header{
+    grid-area: toggle;
     display: flex;
     flex-direction: row;
     align-items: center;
@@ -110,6 +120,7 @@ body{
     .container,
     .filters-collapsed{
         grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto;
         grid-template-areas:
             "toggle"
             "search"
@@ -121,6 +132,13 @@ body{
         position: static;
         max-height: none;
         overflow: visible;
+    }
+    .spell-list{
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .spell-list > .spell-card{
+        max-width: 500px;
+        justify-self: center;
     }
     .filters-collapsed{
         grid-template-areas:

@@ -165,7 +165,7 @@ export default function Main(props){
             >
                 <Filter handleClick={setSpellFilter} />
             </aside>
-            <SearchBar searched={searched} setSearched={setSearched} />
+            <SearchBar searched={searched} setSearched={setSearched} spellCount={list.length} />
             <section className='spell-list'>
                 {(isLoading || isClassLoading) && <Loading />}
                 {(loadError || classLoadError) &&
