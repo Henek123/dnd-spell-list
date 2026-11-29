@@ -33,7 +33,7 @@ export default function LevelFilter(props) {
       const isSelected = levelFilter.has(level);
       return (
         <button
-          className={`filter-btn-level ${isSelected ? 'active' : ''} ${disabled ? 'disabled' : ''}`}
+          className={`filter-btn ${isSelected ? 'active' : ''} ${disabled ? 'disabled' : ''}`}
           key={level}
           value={level}
           disabled={disabled}

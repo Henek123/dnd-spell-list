@@ -47,20 +47,6 @@
     display: flex;
     flex-wrap: wrap;
 }
-.filter-btn-level{
-    background-color: transparent;
-    border-radius: 5px;
-    border: solid 2px var(--color-border);
-    margin: 2px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    cursor: pointer;
-    transition: all 200ms ease;
-    font-size: 14px;
-    min-height: 36px;
-}
 .filter-btn-level:hover:not(:disabled){
     border-color: var(--color-primary);
     background-color: var(--color-primary-subtle);
