@@ -11,13 +11,13 @@
     overflow-x: hidden;
 }
 .filter-level,
-.filter-class{
+.filter-class,
+.filter-school{
     display: flex;
     flex-direction: column;
     flex-wrap: wrap;
     width: 100%;
     box-sizing: border-box;
-    border-radius: 20px;
     background-color: var(--color-surface);
     min-height: 80px;
     max-width: 1700px;
@@ -27,78 +27,113 @@
     padding: 10px;
     transition: background-color 200ms ease;
 }
-.filters button{
-    cursor: pointer;
-    margin: 0.5em;
-    height: 40px;
-    font-size: 16px;
+.header-filters{
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 5px;
+    padding: 5px 10px;
+    height: auto;
+    width: 100%;
+    box-sizing: border-box;
+}
+.header-filters h3{
+    margin: 0;
+}
+.filter-level-buttons,
+.filter-class-buttons,
+.filter-school-buttons{
+    display: flex;
+    flex-wrap: wrap;
+}
+.filter-btn-level{
+    background-color: transparent;
     border-radius: 5px;
-    border: 2px solid var(--color-border);
-    background-color: var(--color-surface);
-    color: var(--color-text-secondary);
-    padding: 0 1em 0 1em;
+    border: solid 2px var(--color-border);
+    margin: 2px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
     transition: all 200ms ease;
+    font-size: 14px;
+    min-height: 36px;
 }
-.filters button:hover{
+.filter-btn-level:hover:not(:disabled){
     border-color: var(--color-primary);
-    color: var(--color-primary);
+    background-color: var(--color-primary-subtle);
 }
-.filters button:focus-visible{
+.filter-btn-level.active:not(:disabled){
+    background-color: var(--color-primary);
+    color: white;
+    border-color: var(--color-primary);
+}
+.filter-btn-level:focus-visible{
     outline: 2px solid var(--color-primary);
     outline-offset: 2px;
 }
+.filter-btn-level:disabled,
+.filter-btn-level.disabled{
+    opacity: 0.4;
+    cursor: not-allowed;
+    pointer-events: none;
+}
 .filter-label{
     font-weight: 600;
-    font-size: 24px;
+    font-size: 16px;
     align-self: flex-start;
     font-family: sans-serif;
     margin: 0;
 }
-.clear-btn{
-    background-color: var(--color-accent-subtle);
-    width: 50%;
-    min-width: 40px;
-    max-width: 200px;
+.clear-btn,
+.filter-btn{
+    border-radius: 5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: all 200ms ease;
+    font-size: 14px;
+    min-height: 36px;
+    color: var(--color-text-secondary);
+    background-color: transparent;
+    border: 2px solid var(--color-border);
 }
-.filters .disabled{
+.clear-btn{
+    margin: 2px;
+}
+.filter-btn{
+    margin: 4px 2px;
+}
+.clear-btn:hover:not(:disabled),
+.filter-btn:hover:not(:disabled){
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+}
+.filter-btn.active:not(:disabled){
+    background-color: var(--color-primary);
+    color: white;
+    border-color: var(--color-primary);
+}
+.clear-btn:focus-visible,
+.filter-btn:focus-visible{
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+.clear-btn:disabled,
+.clear-btn.disabled,
+.filter-btn:disabled,
+.filter-btn.disabled{
     opacity: 0.4;
     cursor: not-allowed;
     pointer-events: none;
-    text-decoration: none;
-}
-.filter-btn{
-    border-radius: 5px;
-    color: var(--color-text-secondary);
-    padding: 0.2em;
-    transition: background-color 200ms ease;
-}
-.filter-btn:hover,
-.filter-btn input:hover,
-.filter-btn label:hover{
-    background-color: var(--color-accent-subtle);
-    cursor: pointer;
-}
-.filter-btn input:focus-visible,
-.filter-btn label:focus-visible{
-    outline: 2px solid var(--color-primary);
-    outline-offset: 2px;
 }
 @media screen and (max-width: 760px){
     .filter-label{
         text-align: center;
         width: 100%;
-    }
-}
-@media screen and (max-width: 690px){
-    .filter-class > button{
-        width: 45%;
-    }
-}
-@media screen and (max-width: 490px){
-    .filter-class > button{
-        width: 90%;
-    }
-    .filter-level > button{
-        width: 40%;
     }
 }

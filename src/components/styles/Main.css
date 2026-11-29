@@ -2,7 +2,7 @@
     padding: calc(var(--header-height) + 20px) 24px 24px;
     box-sizing: border-box;
     display: grid;
-    grid-template-columns: minmax(150px, 200px) minmax(0, 1fr);
+    grid-template-columns: minmax(200px, 250px) minmax(0, 1fr);
     grid-template-rows: auto 1fr;
     grid-template-areas:
         "toggle search"
@@ -75,6 +75,11 @@ body{
 .no-scroll{
     overflow-y: hidden;
     background-color: aquamarine;
+}
+.no-results{
+    text-align: center;
+    margin-top: 2rem;
+    color: var(--color-text-primary);
 }
 @media screen and (max-width: 760px){
     .container,

@@ -14,7 +14,8 @@ export default function Main(props){
     const [loadError, setLoadError] = React.useState(null);
     const [spellFilter, setSpellFilter] = React.useState({
         levels: [],
-        classes: []
+        classes: [],
+        schools: []
     });
     const [classSpells, setClassSpells] = React.useState(null);
     const [isClassLoading, setIsClassLoading] = React.useState(false);
@@ -63,20 +64,15 @@ export default function Main(props){
                         return;
                     }
 
-                    // Find spells that exist in ALL selected classes (intersection)
+                    // Collect spells from ANY selected class (union)
                     const spellsByIndex = new Map();
-                    classSpellLists[0].forEach(spell => {
-                        spellsByIndex.set(spell.index, spell);
-                    });
-
-                    for (let i = 1; i < classSpellLists.length; i++) {
-                        const currentClassIndices = new Set(classSpellLists[i].map(s => s.index));
-                        for (const [index] of spellsByIndex) {
-                            if (!currentClassIndices.has(index)) {
-                                spellsByIndex.delete(index);
+                    classSpellLists.forEach(spellList => {
+                        spellList.forEach(spell => {
+                            if (!spellsByIndex.has(spell.index)) {
+                                spellsByIndex.set(spell.index, spell);
                             }
-                        }
-                    }
+                        });
+                    });
 
                     setClassSpells([...spellsByIndex.values()]);
                 }
@@ -99,6 +95,7 @@ export default function Main(props){
     const visibleSpells = [...availableSpells]
         .filter(spell =>
             (spellFilter.levels.length === 0 || spellFilter.levels.includes(spell.level)) &&
+            (spellFilter.schools.length === 0 || (spell.school && spellFilter.schools.includes(spell.school.name))) &&
             spell.name.toLowerCase().includes(searched)
         )
         .sort((a, b) => a.level - b.level || a.name.localeCompare(b.name))
@@ -161,7 +158,7 @@ export default function Main(props){
                 {(loadError || classLoadError) &&
                     <p role='alert'>Couldn’t load spells: {(loadError || classLoadError).message}</p>}
                 {!isLoading && !isClassLoading && !loadError && !classLoadError &&
-                    (list.length > 0 ? list : <h1>No Results</h1>)}
+                    (list.length > 0 ? list : <h1 className='no-results'>No Results</h1>)}
             </section>
         </div>
     )

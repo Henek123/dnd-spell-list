@@ -32,7 +32,32 @@ export async function getSpells({ className } = {}) {
     ? `/classes/${encodeURIComponent(className)}/spells`
     : '/spells';
   const { data } = await api.get(endpoint);
-  return data.results;
+  
+  const spells = data.results;
+  
+  if (spells.length === 0) return spells;
+  
+  try {
+    const spellsWithSchools = await Promise.all(
+      spells.map(async (spell) => {
+        const cached = getCachedSpell(spell.index);
+        if (cached && cached.school) {
+          return { ...spell, school: cached.school };
+        }
+        
+        try {
+          const fullSpell = await getSpell(spell.index);
+          return { ...spell, school: fullSpell.school };
+        } catch {
+          return spell;
+        }
+      })
+    );
+    
+    return spellsWithSchools;
+  } catch {
+    return spells;
+  }
 }
 
 function readCachedSpell(cacheKey) {

@@ -10,8 +10,8 @@ jest.mock('../api/spells', () => ({
 }));
 
 const spellList = [
-  {index: 'fireball', name: 'Fireball', level: 3},
-  {index: 'mage-hand', name: 'Mage Hand', level: 0}
+  {index: 'fireball', name: 'Fireball', level: 3, school: {name: 'Evocation'}},
+  {index: 'mage-hand', name: 'Mage Hand', level: 0, school: {name: 'Conjuration'}}
 ];
 
 function renderMain(overrides = {}) {
@@ -65,7 +65,7 @@ test('filters spell summaries by level without changing the source list', async 
   renderMain();
 
   await screen.findByText('Fireball');
-  fireEvent.click(screen.getByRole('checkbox', {name: 'Level 3'}));
+  fireEvent.click(screen.getByRole('button', {name: 'Level 3'}));
 
   expect(screen.getByText('Fireball')).toBeInTheDocument();
   expect(screen.queryByText('Mage Hand')).not.toBeInTheDocument();
@@ -87,14 +87,14 @@ test('hides the filter sidebar without hiding the search bar', async () => {
   expect(screen.getByRole('complementary', {name: 'Spell filters'})).toBeInTheDocument();
 });
 
-test('shows only spells available for all selected classes', async () => {
+test('shows spells from any selected class (union logic)', async () => {
   const wizardSpells = [
-    {index: 'fireball', name: 'Fireball', level: 3},
-    {index: 'magic-missile', name: 'Magic Missile', level: 1}
+    {index: 'fireball', name: 'Fireball', level: 3, school: {name: 'Evocation'}},
+    {index: 'magic-missile', name: 'Magic Missile', level: 1, school: {name: 'Evocation'}}
   ];
   const clericSpells = [
-    {index: 'fireball', name: 'Fireball', level: 3},
-    {index: 'cure-wounds', name: 'Cure Wounds', level: 1}
+    {index: 'fireball', name: 'Fireball', level: 3, school: {name: 'Evocation'}},
+    {index: 'cure-wounds', name: 'Cure Wounds', level: 1, school: {name: 'Evocation'}}
   ];
 
   getSpells.mockImplementation(({className} = {}) => {
@@ -106,16 +106,30 @@ test('shows only spells available for all selected classes', async () => {
   renderMain();
   await screen.findByText('Fireball');
 
-  fireEvent.click(screen.getByRole('checkbox', {name: 'Wizard'}));
+  fireEvent.click(screen.getByRole('button', {name: 'Wizard'}));
   await waitFor(() => {
     expect(screen.getByText('Fireball')).toBeInTheDocument();
     expect(screen.getByText('Magic Missile')).toBeInTheDocument();
   });
 
-  fireEvent.click(screen.getByRole('checkbox', {name: 'Cleric'}));
+  fireEvent.click(screen.getByRole('button', {name: 'Cleric'}));
   await waitFor(() => {
     expect(screen.getByText('Fireball')).toBeInTheDocument();
-    expect(screen.queryByText('Magic Missile')).not.toBeInTheDocument();
-    expect(screen.queryByText('Cure Wounds')).not.toBeInTheDocument();
+    expect(screen.getByText('Magic Missile')).toBeInTheDocument();
+    expect(screen.getByText('Cure Wounds')).toBeInTheDocument();
   });
+});
+
+test('shows spells from any selected school (union logic)', async () => {
+  renderMain();
+  await screen.findByText('Fireball');
+  await screen.findByText('Mage Hand');
+
+  fireEvent.click(screen.getByRole('button', {name: 'Evocation'}));
+  expect(screen.getByText('Fireball')).toBeInTheDocument();
+  expect(screen.queryByText('Mage Hand')).not.toBeInTheDocument();
+
+  fireEvent.click(screen.getByRole('button', {name: 'Conjuration'}));
+  expect(screen.getByText('Fireball')).toBeInTheDocument();
+  expect(screen.getByText('Mage Hand')).toBeInTheDocument();
 });

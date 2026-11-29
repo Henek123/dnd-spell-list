@@ -6,14 +6,15 @@ test('allows multiple level selections', () => {
   const handleClick = jest.fn();
   render(<Filter handleClick={handleClick} />);
 
-  fireEvent.click(screen.getByRole('checkbox', {name: 'Cantrips'}));
-  fireEvent.click(screen.getByRole('checkbox', {name: 'Level 3'}));
+  fireEvent.click(screen.getByRole('button', {name: 'Cantrips'}));
+  fireEvent.click(screen.getByRole('button', {name: 'Level 3'}));
 
-  expect(screen.getByRole('checkbox', {name: 'Cantrips'})).toBeChecked();
-  expect(screen.getByRole('checkbox', {name: 'Level 3'})).toBeChecked();
+  expect(screen.getByRole('button', {name: 'Cantrips'})).toHaveClass('active');
+  expect(screen.getByRole('button', {name: 'Level 3'})).toHaveClass('active');
   expect(handleClick).toHaveBeenLastCalledWith({
     levels: [0, 3],
-    classes: []
+    classes: [],
+    schools: []
   });
 });
 
@@ -21,13 +22,14 @@ test('allows multiple class selections', () => {
   const handleClick = jest.fn();
   render(<Filter handleClick={handleClick} />);
 
-  fireEvent.click(screen.getByRole('checkbox', {name: 'Wizard'}));
-  fireEvent.click(screen.getByRole('checkbox', {name: 'Cleric'}));
+  fireEvent.click(screen.getByRole('button', {name: 'Wizard'}));
+  fireEvent.click(screen.getByRole('button', {name: 'Cleric'}));
 
-  expect(screen.getByRole('checkbox', {name: 'Wizard'})).toBeChecked();
-  expect(screen.getByRole('checkbox', {name: 'Cleric'})).toBeChecked();
+  expect(screen.getByRole('button', {name: 'Wizard'})).toHaveClass('active');
+  expect(screen.getByRole('button', {name: 'Cleric'})).toHaveClass('active');
   expect(handleClick).toHaveBeenLastCalledWith({
     levels: [],
-    classes: ['wizard', 'cleric']
+    classes: ['wizard', 'cleric'],
+    schools: []
   });
 });
