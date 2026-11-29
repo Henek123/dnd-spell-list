@@ -161,8 +161,6 @@ function App() {
             {loadedUserUID !== userUID ? 'Retry loading' : 'Retry saving'}
           </button>}
       </p>}
-      {(authLoading || userDataLoading) &&
-        <p className='account-sync-status' role='status'>Loading account data…</p>}
       <Main
         savedSpells={savedSpells}
         addSavedSpell={addSavedSpell}
