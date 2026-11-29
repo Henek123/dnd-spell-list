@@ -28,8 +28,8 @@
     padding: 0.5em;
     border: 2px solid var(--color-border);
     border-radius: 10px;
-    background-color: var(--color-accent-subtle);
-    color: var(--color-primary);
+    background-color: var(--color-surface);
+    color: var(--color-text-primary);
     cursor: pointer;
     font: inherit;
     transition: all 200ms ease;
@@ -110,6 +110,7 @@ body{
     background-color: var(--color-accent-subtle);
     padding: 0.2em 0.5em;
     border-radius: 0.5em;
+    border: 1px solid var(--color-border);
     color: var(--color-primary);
     font-weight: 600;
 }

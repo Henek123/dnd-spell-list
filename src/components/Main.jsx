@@ -173,7 +173,7 @@ export default function Main(props){
                     onClick={() => setFiltersVisible(visible => !visible)}
                 >
                     <SlidersHorizontal aria-hidden='true' />
-                    Filters
+                    <span style={{margin: '0.1rem'}}>Filters</span>
                     <ChevronDown
                         className={`expander-icon ${filtersVisible ? '' : 'is-expanded'}`}
                         aria-hidden='true'
