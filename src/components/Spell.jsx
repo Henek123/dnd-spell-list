@@ -113,7 +113,7 @@ export default function Spell(props){
     return(
             <div ref={cardRef} className={`spell-card`}>
                 <div className='spell-card-header'>
-                    <div>
+                    <div className='spell-name'>
                         {props.saved && <input
                             checked={isPrepared}
                             onChange={prepared}
@@ -122,9 +122,22 @@ export default function Spell(props){
                             type='checkbox'
                             disabled={!canEditSavedSpells}
                         />}
-                        <h2 className='spell-name'>{spellName}</h2>
+                        <h2>{spellName}</h2>
                     </div>
                     <div className='spell-card-actions'>
+                        <button
+                                type='button'
+                                className='expander'
+                                aria-expanded={visibility}
+                                aria-controls={detailsId}
+                                title={visibility ? 'Hide spell details' : 'Show spell details'}
+                                onClick={toggle}
+                            >
+                                <ChevronDown
+                                    className={`expander-icon ${visibility ? 'is-expanded' : ''}`}
+                                    aria-hidden='true'
+                                />
+                        </button>
                         {props.savedSpells.includes(spellName) ? 
                             <button
                                 type='button'
@@ -166,19 +179,6 @@ export default function Spell(props){
                                 <br/> {spell.duration}{!spell.concentration && '.'} {spell.concentration && 'Concentration.'}
                             </p>
                         </div>
-                            <button
-                                type='button'
-                                className='expander'
-                                aria-expanded={visibility}
-                                aria-controls={detailsId}
-                                title={visibility ? 'Hide spell details' : 'Show spell details'}
-                                onClick={toggle}
-                            >
-                                <ChevronDown
-                                    className={`expander-icon ${visibility ? 'is-expanded' : ''}`}
-                                    aria-hidden='true'
-                                />
-                            </button>
                     </>}
                 </div>
                 <div id={detailsId}>

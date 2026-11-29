@@ -16,20 +16,17 @@
 }
 .spell-card-header{
     display: flex;
+    justify-content: space-between;
     margin-bottom: 0.5em;
 }
 .spell-card-header h2{
     margin: 0;
-}
-.spell-card-header div{
-    width: 70%;
 }
 .spell-card-subheader{
     display: flex;
     flex-direction: column;
     justify-content: flex-start;
     align-items: left;
-    margin-bottom: 0.5em;
 }
 .spell-card-subheader-bottom p{
     margin: 0;
@@ -53,6 +50,7 @@
 }
 .spell-name{
     max-width: 90%;
+    width: 70%;
     display: inline-block;
 }
 .spell-card p{
@@ -163,7 +161,6 @@
     border-radius: 0.5em;
 }
 .spell-card-actions{
-    display: flex;
     flex-direction: row-reverse;
     gap: 0.5em;
 }
