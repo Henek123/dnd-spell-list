@@ -2,10 +2,10 @@
     padding: calc(var(--header-height) + 20px) 24px 24px;
     box-sizing: border-box;
     display: grid;
-    grid-template-columns: minmax(200px, 250px) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 250px) minmax(0, 1fr);
     grid-template-rows: auto 1fr;
     grid-template-areas:
-        "toggle search"
+        "controls controls"
         "sidebar spells";
     column-gap: 24px;
     row-gap: 16px;
@@ -13,12 +13,21 @@
     background-color: var(--color-bg);
     align-content: flex-start;
     min-height: calc(100vh - var(--footer-height));
+    transition: grid-template-columns 400ms ease, column-gap 400ms ease;
 }
 .filters-collapsed{
+    grid-template-columns: minmax(0, 0px) minmax(0, 1fr);
+    column-gap: 0;
+}
+.spell-controls{
+    grid-area: controls;
+    display: grid;
+    grid-template-columns: minmax(200px, 250px) minmax(0, 1fr);
+    grid-template-areas: "toggle search";
+    column-gap: 24px;
+}
+.filters-collapsed .spell-controls{
     grid-template-columns: max-content minmax(0, 1fr);
-    grid-template-areas:
-        "toggle search"
-        "spells spells";
 }
 .filter-toggle{
     display:flex;
@@ -61,6 +70,8 @@
     background-color: var(--color-bg);
     align-content: flex-start;
     min-height: calc(100vh - var(--footer-height));
+    opacity: 1;
+    transition: opacity 400ms ease;
 }
 .spell-list > .spell-card{
     box-sizing: border-box;
@@ -92,6 +103,7 @@ body{
     transition: transform 500ms ease-in-out;
 }
 @media (prefers-reduced-motion: reduce){
+    .container,
     .filter-toggle .expander-icon,
     .filter-toggle .expander-icon.is-expanded{
         transition: none;
@@ -120,11 +132,19 @@ body{
         grid-template-columns: minmax(0, 1fr);
         grid-template-rows: auto;
         grid-template-areas:
-            "toggle"
-            "search"
+            "controls"
             "sidebar"
             "spells";
+        column-gap: 0;
         padding: calc(var(--header-height) - 20px) 16px 16px;
+    }
+    .spell-controls,
+    .filters-collapsed .spell-controls{
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas:
+            "toggle"
+            "search";
+        row-gap: 16px;
     }
     .filter-sidebar{
         position: static;
@@ -140,8 +160,7 @@ body{
     }
     .filters-collapsed{
         grid-template-areas:
-            "toggle"
-            "search"
+            "controls"
             "spells";
     }
 }

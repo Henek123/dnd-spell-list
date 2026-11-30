@@ -6,7 +6,7 @@ import Loading from './Loading.jsx';
 import SavedSpells from './SavedSpells.jsx';
 import SearchBar from './SearchBar.jsx';
 import {getSpells} from '../api/spells.js'
-import { SlidersHorizontal, ChevronDown } from 'lucide-react';
+import { SlidersHorizontal, ChevronRight } from 'lucide-react';
 
 export default function Main(props){
     const [searched, setSearched] = React.useState('');
@@ -163,25 +163,28 @@ export default function Main(props){
                 removePreparedSpell={props.removePreparedSpell}
                 canEditSavedSpells={props.canEditSavedSpells}
             />}
-            <div className='filters-header'>
-                <button
-                    type='button'
-                    className='filter-toggle'
-                    aria-label={filtersVisible ? 'Hide filters' : 'Show filters'}
-                    aria-expanded={filtersVisible}
-                    aria-controls='spell-filters'
-                    onClick={() => setFiltersVisible(visible => !visible)}
-                >
-                    <SlidersHorizontal aria-hidden='true' />
-                    <span style={{margin: '0.1rem'}}>Filters</span>
-                    <ChevronDown
-                        className={`expander-icon ${filtersVisible ? '' : 'is-expanded'}`}
-                        aria-hidden='true'
-                    />
-                </button>
-                <p className='filter-count'>
-                    {filterCount} Active
-                </p>
+            <div className='spell-controls'>
+                <div className='filters-header'>
+                    <button
+                        type='button'
+                        className='filter-toggle'
+                        aria-label={filtersVisible ? 'Hide filters' : 'Show filters'}
+                        aria-expanded={filtersVisible}
+                        aria-controls='spell-filters'
+                        onClick={() => setFiltersVisible(visible => !visible)}
+                    >
+                        <SlidersHorizontal aria-hidden='true' />
+                        <span style={{margin: '0.1rem'}}>Filters</span>
+                        <ChevronRight
+                            className={`expander-icon ${filtersVisible ? '' : 'is-expanded'}`}
+                            aria-hidden='true'
+                        />
+                    </button>
+                    <p className='filter-count'>
+                        {filterCount} Active
+                    </p>
+                </div>
+                <SearchBar sortOption={sortOption} setSortOption={setSortOption} searched={searched} setSearched={setSearched} spellCount={list.length} />
             </div>
             <aside
                 id='spell-filters'
@@ -191,7 +194,6 @@ export default function Main(props){
             >
                 <Filter handleClick={updateSpellFilter} />
             </aside>
-            <SearchBar sortOption={sortOption} setSortOption={setSortOption} searched={searched} setSearched={setSearched} spellCount={list.length} />
             <section className='spell-list'>
                 {(isLoading || isClassLoading) && <Loading />}
                 {(loadError || classLoadError) &&
