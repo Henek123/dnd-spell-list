@@ -127,6 +127,12 @@
     font-size: 0.875rem;
     line-height: 1.4;
 }
+.auth-form .auth-status-message{
+    margin: 12px 0 0;
+    color: var(--color-text-primary);
+    font-size: 0.875rem;
+    line-height: 1.4;
+}
 [data-theme='dark'] .auth-form .error{
     color: #ff9eae;
 }
@@ -139,7 +145,8 @@
     color: var(--color-text-secondary);
     font-size: 0.875rem;
 }
-.modal .switch-mode{
+.modal .switch-mode,
+.modal .auth-link{
     padding: 0;
     border: 0;
     background: transparent;
@@ -148,8 +155,23 @@
     font-weight: 600;
     cursor: pointer;
 }
-.modal .switch-mode:hover{
+.modal .switch-mode:hover,
+.modal .auth-link:hover:not(:disabled){
     text-decoration: underline;
+}
+.modal .auth-link:disabled{
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+.modal .forgot-password{
+    align-self: flex-end;
+    margin-top: 10px;
+    font-size: 0.875rem;
+}
+.modal .reset-back{
+    align-self: center;
+    margin-top: 24px;
+    font-size: 0.875rem;
 }
 @media screen and (max-width: 500px){
     .modal{

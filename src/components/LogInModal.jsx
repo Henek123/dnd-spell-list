@@ -2,6 +2,7 @@ import React from 'react'
 import './styles/LogInModal.css'
 import Login from './Login'
 import Register from './Register'
+import ResetPassword from './ResetPassword'
 import { X } from 'lucide-react';
 
 
@@ -12,7 +13,8 @@ export default function LogInModal(props) {
         setUserUID,
         userUID
     } = props;
-    const [signUp, setSignUp] = React.useState(false);
+    const [mode, setMode] = React.useState('login');
+    const [loginEmail, setLoginEmail] = React.useState('');
     const modalRef = React.useRef(null);
 
     React.useEffect(() => {
@@ -60,7 +62,7 @@ export default function LogInModal(props) {
             ? modalRef.current.querySelector('.close-btn')
             : modalRef.current.querySelector('input');
         if (target) target.focus();
-    }, [signUp, userUID]);
+    }, [mode, userUID]);
 
     React.useEffect(() => {
         if (!userUID) return undefined;
@@ -77,10 +79,14 @@ export default function LogInModal(props) {
         <div ref={modalRef} className='modal' role='dialog' aria-modal='true' aria-labelledby='auth-modal-title'>
             <div className='modal-header'>
                 <div>
-                    <h1 id='auth-modal-title'>{userUID ? 'You are logged in' : signUp ? 'Create account' : 'Welcome back'}</h1>
-                    {!userUID && <p>{signUp
+                    <h1 id='auth-modal-title'>{userUID ? 'You are logged in' :
+                        mode === 'register' ? 'Create account' :
+                        mode === 'reset' ? 'Reset password' : 'Welcome back'}</h1>
+                    {!userUID && <p>{mode === 'register'
                         ? 'Create an account to sync your saved spells.'
-                        : 'Log in to sync your saved spells.'}</p>}
+                        : mode === 'reset'
+                            ? 'Enter your email and we’ll send you a reset link.'
+                            : 'Log in to sync your saved spells.'}</p>}
                 </div>
                 <button type='button' className='close-btn' aria-label='Close' onClick={() => setShowLogInModal(false)}>
                     <X aria-hidden='true' />
@@ -89,23 +95,33 @@ export default function LogInModal(props) {
             {userUID
                 ? null
                 : <>
-                    {signUp
+                    {mode === 'register'
                         ? <Register
                             auth={auth}
                             setUserUID={setUserUID}
                             setShowLogInModal={setShowLogInModal}
                         />
+                        : mode === 'reset'
+                        ? <ResetPassword auth={auth} initialEmail={loginEmail} onBack={email => {
+                            setLoginEmail(email);
+                            setMode('login');
+                        }} />
                         : <Login
                             auth={auth}
                             setUserUID={setUserUID}
                             setShowLogInModal={setShowLogInModal}
+                            initialEmail={loginEmail}
+                            onForgotPassword={email => {
+                                setLoginEmail(email);
+                                setMode('reset');
+                            }}
                         />}
-                    <div className='modal-switch'>
-                        <span>{signUp ? 'Already have an account?' : 'New here?'}</span>
-                        <button type='button' className='switch-mode' onClick={() => setSignUp(previous => !previous)}>
-                            {signUp ? 'Log in' : 'Create account'}
+                    {mode !== 'reset' && <div className='modal-switch'>
+                        <span>{mode === 'register' ? 'Already have an account?' : 'New here?'}</span>
+                        <button type='button' className='switch-mode' onClick={() => setMode(mode === 'register' ? 'login' : 'register')}>
+                            {mode === 'register' ? 'Log in' : 'Create account'}
                         </button>
-                    </div>
+                    </div>}
                 </>}
         </div>
     </div>

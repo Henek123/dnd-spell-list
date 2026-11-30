@@ -1,11 +1,12 @@
 import React from 'react';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { createUserWithEmailAndPassword, signInWithEmailAndPassword } from 'firebase/auth';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { createUserWithEmailAndPassword, sendPasswordResetEmail, signInWithEmailAndPassword } from 'firebase/auth';
 import LogInModal from './LogInModal';
 
 jest.mock('firebase/auth', () => ({
   signInWithEmailAndPassword: jest.fn(),
-  createUserWithEmailAndPassword: jest.fn()
+  createUserWithEmailAndPassword: jest.fn(),
+  sendPasswordResetEmail: jest.fn()
 }));
 
 function renderModal(overrides = {}) {
@@ -86,4 +87,49 @@ test('closes on Escape and restores body scrolling and focus', () => {
     trigger.remove();
     document.body.style.overflow = originalOverflow;
   }
+});
+
+test('sends a reset link and returns to login with the entered email', async () => {
+  let resolveRequest;
+  sendPasswordResetEmail.mockReturnValue(new Promise(resolve => { resolveRequest = resolve; }));
+  const {props} = renderModal();
+  fireEvent.change(screen.getByLabelText('Email'), {target: {value: 'test@example.com'}});
+  fireEvent.click(screen.getByRole('button', {name: 'Forgot password?'}));
+  expect(screen.getByRole('dialog', {name: 'Reset password'})).toBeInTheDocument();
+  const email = screen.getByLabelText('Email');
+  expect(email).toHaveValue('test@example.com');
+  expect(email).toHaveFocus();
+
+  fireEvent.click(screen.getByRole('button', {name: 'Send reset link'}));
+  expect(sendPasswordResetEmail).toHaveBeenCalledWith(props.auth, 'test@example.com');
+  expect(screen.getByRole('button', {name: 'Sending…'})).toBeDisabled();
+  expect(screen.getByRole('button', {name: 'Back to log in'})).toBeDisabled();
+  expect(email).toBeDisabled();
+  await act(async () => resolveRequest());
+  expect(screen.getByRole('status')).toHaveTextContent('If an account exists');
+  expect(props.setShowLogInModal).not.toHaveBeenCalled();
+
+  fireEvent.change(email, {target: {value: 'other@example.com'}});
+  expect(screen.queryByRole('status')).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', {name: 'Back to log in'}));
+  expect(screen.getByRole('dialog', {name: 'Welcome back'})).toBeInTheDocument();
+  expect(screen.getByLabelText('Email')).toHaveValue('other@example.com');
+});
+
+test('requires a valid email and reports reset failures before allowing a retry', async () => {
+  sendPasswordResetEmail.mockRejectedValueOnce(new Error('Network failed')).mockResolvedValueOnce();
+  renderModal();
+  fireEvent.click(screen.getByRole('button', {name: 'Forgot password?'}));
+  expect(sendPasswordResetEmail).not.toHaveBeenCalled();
+  expect(screen.getByLabelText('Email')).toBeInvalid();
+  fireEvent.change(screen.getByLabelText('Email'), {target: {value: 'not-an-email'}});
+  expect(screen.getByLabelText('Email')).toBeInvalid();
+
+  fireEvent.change(screen.getByLabelText('Email'), {target: {value: 'test@example.com'}});
+  fireEvent.click(screen.getByRole('button', {name: 'Send reset link'}));
+  expect(await screen.findByRole('alert')).toHaveTextContent('Couldn’t send the reset email');
+  expect(screen.queryByRole('status')).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', {name: 'Send reset link'}));
+  expect(await screen.findByRole('status')).toHaveTextContent('If an account exists');
+  expect(sendPasswordResetEmail).toHaveBeenCalledTimes(2);
 });

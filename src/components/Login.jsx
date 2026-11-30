@@ -5,7 +5,7 @@ export default function Login(props) {
 
   const [user, setUser] = React.useState(
     {
-      email: '',
+      email: props.initialEmail,
       password: '',
     }
   )
@@ -65,6 +65,9 @@ export default function Login(props) {
           onChange={handleChange}
           value={user.password}
         />
+        <button type='button' className='auth-link forgot-password' onClick={() => props.onForgotPassword(user.email)}>
+          Forgot password?
+        </button>
         {error && <p className='error' role='alert'>Couldn’t sign in. Check your email and password.</p>}
         <button type='submit' className='auth-submit' disabled={isSubmitting}>{isSubmitting ? 'Signing in…' : 'Log In'}</button>
       </form>
