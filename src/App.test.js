@@ -22,11 +22,15 @@ jest.mock('./components/Header', () => props => (
 ));
 jest.mock('./components/Footer', () => () => null);
 jest.mock('./components/Main', () => props => (
-  <button type='button' onClick={() => props.addSavedSpell('Fireball')}>Save Fireball</button>
+  <>
+    <button type='button' disabled={!props.canEditSavedSpells} onClick={() => props.addSavedSpell('Fireball')}>Save Fireball</button>
+    <button type='button' disabled={!props.canEditSavedSpells} onClick={() => props.addSavedSpell('Mage Hand')}>Save Mage Hand</button>
+  </>
 ));
 
 beforeEach(() => {
   jest.clearAllMocks();
+  writeBatch.mockReset();
   window.localStorage.removeItem('dnd-spell-list-theme');
   onAuthStateChanged.mockImplementation((auth, callback) => {
     callback({uid: 'user-1'});
@@ -93,17 +97,26 @@ test('keeps theme controls usable when browser storage is unavailable', () => {
   }
 });
 
-test('writes saved and prepared spells in one batch', async () => {
+test('does not rewrite loaded spells until the user makes a change', async () => {
+  getDoc.mockImplementation(ref => Promise.resolve({
+    exists: () => true,
+    data: () => ref.name === 'saved-spells'
+      ? {spells: ['Mage Hand']}
+      : {prepared: ['Mage Hand']}
+  }));
   const batch = {set: jest.fn(), commit: jest.fn().mockResolvedValue()};
   writeBatch.mockReturnValue(batch);
   render(<App />);
 
+  await waitFor(() => expect(screen.getByRole('button', {name: 'Save Fireball'})).toBeEnabled());
+  expect(writeBatch).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button', {name: 'Save Fireball'}));
   await waitFor(() => expect(batch.commit).toHaveBeenCalledTimes(1));
   expect(batch.set).toHaveBeenCalledWith(
-    {uid: 'user-1', name: 'saved-spells'}, {spells: []}
+    {uid: 'user-1', name: 'saved-spells'}, {spells: ['Mage Hand', 'Fireball']}
   );
   expect(batch.set).toHaveBeenCalledWith(
-    {uid: 'user-1', name: 'prepared-spells'}, {prepared: []}
+    {uid: 'user-1', name: 'prepared-spells'}, {prepared: ['Mage Hand']}
   );
 });
 
@@ -117,12 +130,46 @@ test('an older save cannot clear the error from a newer save', async () => {
     .mockReturnValueOnce({set: jest.fn(), commit: () => second});
   render(<App />);
 
-  await waitFor(() => expect(writeBatch).toHaveBeenCalledTimes(1));
+  await waitFor(() => expect(screen.getByRole('button', {name: 'Save Fireball'})).toBeEnabled());
   fireEvent.click(screen.getByRole('button', {name: 'Save Fireball'}));
+  await waitFor(() => expect(writeBatch).toHaveBeenCalledTimes(1));
+  fireEvent.click(screen.getByRole('button', {name: 'Save Mage Hand'}));
   await waitFor(() => expect(writeBatch).toHaveBeenCalledTimes(2));
   await act(async () => rejectSecond(new Error('Save failed')));
   expect(screen.getByRole('alert')).toHaveTextContent('Save failed');
 
   await act(async () => resolveFirst());
   expect(screen.getByRole('alert')).toHaveTextContent('Save failed');
+});
+
+test('retries failed cloud loads without writing until the collection changes', async () => {
+  getDoc.mockRejectedValueOnce(new Error('Load failed'));
+  const batch = {set: jest.fn(), commit: jest.fn().mockResolvedValue()};
+  writeBatch.mockReturnValue(batch);
+  render(<App />);
+
+  expect(await screen.findByRole('alert')).toHaveTextContent('Load failed');
+  expect(screen.getByRole('button', {name: 'Save Fireball'})).toBeDisabled();
+  fireEvent.click(screen.getByRole('button', {name: 'Retry loading'}));
+  await waitFor(() => expect(screen.getByRole('button', {name: 'Save Fireball'})).toBeEnabled());
+  expect(writeBatch).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button', {name: 'Save Fireball'}));
+  await waitFor(() => expect(batch.commit).toHaveBeenCalledTimes(1));
+});
+
+test('retries a failed cloud save', async () => {
+  const failedBatch = {set: jest.fn(), commit: jest.fn().mockRejectedValue(new Error('Save failed'))};
+  const retryBatch = {set: jest.fn(), commit: jest.fn().mockResolvedValue()};
+  writeBatch.mockReturnValueOnce(failedBatch).mockReturnValueOnce(retryBatch);
+  render(<App />);
+
+  await waitFor(() => expect(screen.getByRole('button', {name: 'Save Fireball'})).toBeEnabled());
+  fireEvent.click(screen.getByRole('button', {name: 'Save Fireball'}));
+  expect(await screen.findByRole('alert')).toHaveTextContent('Save failed');
+  fireEvent.click(screen.getByRole('button', {name: 'Retry saving'}));
+  await waitFor(() => expect(retryBatch.commit).toHaveBeenCalledTimes(1));
+  await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
+  expect(retryBatch.set).toHaveBeenCalledWith(
+    {uid: 'user-1', name: 'saved-spells'}, {spells: ['Fireball']}
+  );
 });

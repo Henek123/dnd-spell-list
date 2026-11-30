@@ -19,8 +19,6 @@
 
     --header-bg: #30283F;
     --header-text: #FFFFFF;
-    --header-text-secondary: #E5DDF2;
-    --header-icon: #D1C6E5;
     --header-border: #453B56;
     --header-active: #B49AEF;
 
@@ -29,21 +27,10 @@
     --footer-height: 40px;
 
     /* Spacing */
-    --spacing-xs: 2px;
     --spacing-sm: 5px;
     --spacing-md: 10px;
     --spacing-lg: 20px;
 
-    /* Modal / Dialog */
-    --modal-bg: #EBEBEB;
-    --modal-primary-btn: #18A816;
-    --modal-close-btn: #D31414;
-    --modal-text: #32333B;
-
-    /* Overlay */
-    --overlay-close-btn: #D31414;
-    --overlay-text: #FFFFFF;
-    
 }
 
 [data-theme='dark'] {
@@ -64,13 +51,4 @@
     /* Borders */
     --color-border: #38374C;
 
-    /* Modal / Dialog */
-    --modal-bg: #2C2C2C;
-    --modal-primary-btn: #18A816;
-    --modal-close-btn: #D31414;
-    --modal-text: #E5E1EC;
-
-    /* Overlay */
-    --overlay-close-btn: #D31414;
-    --overlay-text: #E5E1EC;
 }

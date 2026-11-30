@@ -8,7 +8,7 @@ export default function SearchBar(props) {
     function handleChange(event){
         const value = event.target.value;
         setSearchInput(value);
-        props.setSearched(value.toLowerCase());
+        props.setSearched(value.trim().toLowerCase());
     }
     function clearSearch(){
         setSearchInput('');

@@ -62,7 +62,7 @@ export default function SavedSpells(props) {
     : null;
   const matchingSpells = props.spellList.filter(spell =>
     savedNames.has(spell.name) &&
-    spell.name.toLowerCase().includes(search.trim().toLowerCase()) &&
+    spell.name.toLowerCase().includes(search) &&
     (!classIndexes || classIndexes.has(spell.index)) &&
     (!schoolIndexes || schoolIndexes.has(spell.index))
   );
@@ -84,6 +84,12 @@ export default function SavedSpells(props) {
   function closeFilters() {
     setFiltersVisible(false);
     filterToggleRef.current.focus();
+  }
+
+  function retryLoading() {
+    if (props.error) props.onRetry();
+    if (classResults.error) classResults.retry();
+    if (schoolResults.error) schoolResults.retry();
   }
 
   return (
@@ -110,12 +116,14 @@ export default function SavedSpells(props) {
           </div>
           {filtersVisible && <div className='filter-overlay' onClick={closeFilters} />}
           <aside id='saved-spell-filters' className={`filter-sidebar${filtersVisible ? ' filter-visible' : ''}`}
-            aria-label='Saved spell filters'>
+            aria-label='Saved spell filters' hidden={!filtersVisible}>
             <Filter handleClick={setFilters} showLevel={false} onClose={closeFilters} />
           </aside>
 
           <div className='saved-results' aria-live='polite'>
-          {error ? <p role='alert'>Couldn’t load saved spells: {error.message}</p> :
+          {error ? <p role='alert'>Couldn’t load saved spells: {error.message}{' '}
+            <button type='button' className='retry-button' onClick={retryLoading}>Retry</button>
+          </p> :
             isLoading ? <p>Loading saved spells...</p> :
             props.savedSpells.length === 0 ? <p>No saved spells yet. Save spells to see them here.</p> :
             levels.length === 0 ? <p>No saved spells match your search or filters.</p> :

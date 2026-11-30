@@ -24,6 +24,8 @@ export function useFilteredSpells(values, filterName) {
     const [spells, setSpells] = React.useState(null);
     const [isLoading, setIsLoading] = React.useState(false);
     const [error, setError] = React.useState(null);
+    const [attempt, setAttempt] = React.useState(0);
+    const retry = React.useCallback(() => setAttempt(previous => previous + 1), []);
 
     React.useEffect(() => {
         if (values.length === 0) {
@@ -58,20 +60,23 @@ export function useFilteredSpells(values, filterName) {
         return () => {
             cancelled = true;
         };
-    }, [values, filterName]);
+    }, [values, filterName, attempt]);
 
-    return {spells, isLoading, error};
+    return {spells, isLoading, error, retry};
 }
 
 export default function useSpellLists(classes, schools) {
     const [spellSummaries, setSpellSummaries] = React.useState([]);
     const [isLoading, setIsLoading] = React.useState(true);
     const [error, setError] = React.useState(null);
+    const [attempt, setAttempt] = React.useState(0);
     const classResults = useFilteredSpells(classes, 'className');
     const schoolResults = useFilteredSpells(schools, 'school');
 
     React.useEffect(() => {
         let cancelled = false;
+        setIsLoading(true);
+        setError(null);
 
         getSpells()
             .then(spells => {
@@ -87,7 +92,7 @@ export default function useSpellLists(classes, schools) {
         return () => {
             cancelled = true;
         };
-    }, []);
+    }, [attempt]);
 
     const availableSpells = classes.length ? classResults.spells || [] : spellSummaries;
     const schoolIndexes = schools.length
@@ -101,6 +106,12 @@ export default function useSpellLists(classes, schools) {
         isLoading: isLoading || classResults.isLoading || schoolResults.isLoading,
         error: error || classResults.error || schoolResults.error,
         summaryLoading: isLoading,
-        summaryError: error
+        summaryError: error,
+        retrySummary: () => setAttempt(previous => previous + 1),
+        retry: () => {
+            if (error) setAttempt(previous => previous + 1);
+            if (classResults.error) classResults.retry();
+            if (schoolResults.error) schoolResults.retry();
+        }
     };
 }

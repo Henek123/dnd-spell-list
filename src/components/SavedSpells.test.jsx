@@ -91,11 +91,13 @@ test('filters saved spells by class and school without offering levels', async (
 });
 
 test('reports filter request errors and distinguishes empty results from an empty collection', async () => {
-  getSpells.mockRejectedValue(new Error('Network failed'));
+  getSpells.mockRejectedValueOnce(new Error('Network failed')).mockResolvedValueOnce(spells);
   const {unmount} = renderSaved();
   fireEvent.click(screen.getByRole('button', {name: 'Show filters'}));
   fireEvent.click(screen.getByRole('button', {name: 'Wizard'}));
   expect(await screen.findByRole('alert')).toHaveTextContent('Network failed');
+  fireEvent.click(screen.getByRole('button', {name: 'Retry'}));
+  expect(await screen.findByRole('button', {name: /Level 3.*2 spells/})).toBeInTheDocument();
   unmount();
 
   const {rerender} = render(<SavedSpells spellList={spells} savedSpells={[]} preparedSpells={[]} setShowOverlay={jest.fn()} />);

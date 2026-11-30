@@ -41,6 +41,7 @@ function App() {
   const [loadAttempt, setLoadAttempt] = React.useState(0);
   const [saveAttempt, setSaveAttempt] = React.useState(0);
   const [loadedUserUID, setLoadedUserUID] = React.useState(null);
+  const loadedSpells = React.useRef(null);
   const [userDataLoading, setUserDataLoading] = React.useState(false);
   const [showOverlay, setShowOverlay] = React.useState(false);
   const [savedSpells, setSavedSpells] = React.useState([]);
@@ -73,6 +74,7 @@ function App() {
       setSavedSpells([]);
       setPreparedSpells([]);
       setLoadedUserUID(null);
+      loadedSpells.current = null;
       setUserDataLoading(false);
       setCloudDataError(null);
       return undefined;
@@ -99,6 +101,7 @@ function App() {
         }
 
         if (!cancelled) {
+          loadedSpells.current = {userUID, saved, prepared};
           setSavedSpells(saved);
           setPreparedSpells(prepared);
           setLoadedUserUID(userUID);
@@ -118,6 +121,10 @@ function App() {
 
   React.useEffect(() => {
     if (!userUID || loadedUserUID !== userUID) return undefined;
+    if (loadedSpells.current &&
+        loadedSpells.current.userUID === userUID &&
+        loadedSpells.current.saved === savedSpells &&
+        loadedSpells.current.prepared === preparedSpells) return undefined;
 
     let cancelled = false;
     const batch = writeBatch(db);

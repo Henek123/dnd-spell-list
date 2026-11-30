@@ -54,7 +54,7 @@ test('loads spell summaries and filters by search text', async () => {
   expect(screen.getByText('Mage Hand')).toBeInTheDocument();
 
   fireEvent.change(screen.getByRole('textbox', {name: 'Search spells'}), {
-    target: {value: 'mage'}
+    target: {value: '  MAGE  '}
   });
 
   expect(screen.getByText('Mage Hand')).toBeInTheDocument();
@@ -85,6 +85,7 @@ test('hides the filter sidebar without hiding the search bar', async () => {
 
   expect(filterSidebar).toHaveClass('filter-sidebar');
   expect(filterSidebar).not.toHaveClass('filter-visible');
+  expect(filterSidebar).not.toBeVisible();
   expect(searchBar).toBeInTheDocument();
   expect(screen.getByRole('button', {name: 'Show filters'})).toHaveAttribute('aria-expanded', 'false');
 
@@ -99,6 +100,7 @@ test('closes filters from the panel without clearing selections', async () => {
   fireEvent.click(screen.getByRole('button', {name: 'Level 3'}));
   fireEvent.click(screen.getByRole('button', {name: 'Close filters', hidden: true}));
   expect(screen.getByRole('button', {name: 'Show filters'})).toHaveAttribute('aria-expanded', 'false');
+  expect(screen.getByRole('button', {name: 'Show filters'})).toHaveFocus();
 
   fireEvent.click(screen.getByRole('button', {name: 'Show filters'}));
   expect(screen.getByRole('button', {name: 'Level 3'})).toHaveAttribute('aria-pressed', 'true');
@@ -211,6 +213,38 @@ test('reports a school filter request failure', async () => {
 
   fireEvent.click(screen.getByRole('button', {name: 'Evocation'}));
   expect(await screen.findByRole('alert')).toHaveTextContent('School request failed');
+});
+
+test('retries a failed spell list request without reloading the page', async () => {
+  getSpells.mockRejectedValueOnce(new Error('Network failed')).mockResolvedValueOnce(spellList);
+  renderMain();
+  expect(await screen.findByRole('alert')).toHaveTextContent('Network failed');
+  fireEvent.click(screen.getByRole('button', {name: 'Retry'}));
+  expect(await screen.findByText('Fireball')).toBeInTheDocument();
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+});
+
+test('starts with mobile filters closed and closes them when entering mobile view', async () => {
+  let onChange;
+  const media = {
+    matches: true,
+    addEventListener: jest.fn((event, listener) => { onChange = listener; }),
+    removeEventListener: jest.fn()
+  };
+  const original = window.matchMedia;
+  window.matchMedia = jest.fn(() => media);
+  try {
+    const {unmount} = renderMain();
+    await screen.findByText('Fireball');
+    expect(screen.getByRole('button', {name: 'Show filters'})).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(screen.getByRole('button', {name: 'Show filters'}));
+    act(() => onChange({matches: true}));
+    expect(screen.getByRole('button', {name: 'Show filters'})).toHaveAttribute('aria-expanded', 'false');
+    unmount();
+    expect(media.removeEventListener).toHaveBeenCalledWith('change', onChange);
+  } finally {
+    window.matchMedia = original;
+  }
 });
 
 test('ignores a school response after that filter is cleared', async () => {

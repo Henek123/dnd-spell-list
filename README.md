@@ -12,8 +12,10 @@ dnd-spell-list is a React app that fetches D&D 5e 2024 spell data from the D&D 5
 * Fetched spell details are cached in the browser's local storage for 24 hours.
 * The selected light or dark theme is remembered in the browser.
 * Saved spells work for the current session without an account. Sign in to load and synchronize saved and prepared spells with Firebase Firestore.
+* Cloud changes are saved when you edit the collection. Concurrent edits from multiple devices can overwrite each other; guest-session spells are not merged into an account when signing in.
 * Use “Forgot password?” on the login screen to request a password reset email.
 * Search saved spells or filter them by class and school. Sort by name within each level, or by level; sections show the number of matching and prepared spells and can be expanded independently.
+* If loading spells fails, use the retry button to try again without refreshing the page.
 
 ## Setup
 
@@ -42,6 +44,14 @@ variables under Settings > Secrets and variables > Actions > Variables, and set
 Pages to deploy with GitHub Actions. Firebase web configuration is included in
 the public client build; protect data with Firebase Authentication and Firestore
 security rules rather than relying on these values being secret.
+
+## Project structure
+
+* `src/App.js` initializes Firebase and manages account, saved-spell, and theme state.
+* `src/api/` handles spell API requests and detail caching.
+* `src/hooks/` contains shared spell-list and filter state.
+* `src/components/` contains the interface and its styles; tests live alongside the code they cover.
+* `.github/workflows/` builds, tests, and deploys the app to GitHub Pages.
 
 ## Available Scripts
 
