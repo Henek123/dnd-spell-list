@@ -15,7 +15,11 @@ jest.mock('firebase/firestore', () => ({
   getDoc: jest.fn(),
   writeBatch: jest.fn()
 }));
-jest.mock('./components/Header', () => () => null);
+jest.mock('./components/Header', () => props => (
+  <button type='button' onClick={() => props.setTheme(theme => theme === 'light' ? 'dark' : 'light')}>
+    Theme: {props.theme}
+  </button>
+));
 jest.mock('./components/Footer', () => () => null);
 jest.mock('./components/Main', () => props => (
   <button type='button' onClick={() => props.addSavedSpell('Fireball')}>Save Fireball</button>
@@ -23,12 +27,70 @@ jest.mock('./components/Main', () => props => (
 
 beforeEach(() => {
   jest.clearAllMocks();
+  window.localStorage.removeItem('dnd-spell-list-theme');
   onAuthStateChanged.mockImplementation((auth, callback) => {
     callback({uid: 'user-1'});
     return () => {};
   });
   doc.mockImplementation((db, uid, name) => ({uid, name}));
   getDoc.mockResolvedValue({exists: () => false});
+});
+
+test('remembers the selected theme when the app is reopened', () => {
+  onAuthStateChanged.mockImplementation((auth, callback) => {
+    callback(null);
+    return () => {};
+  });
+  const {unmount} = render(<App />);
+  fireEvent.click(screen.getByRole('button', {name: 'Theme: light'}));
+  expect(window.localStorage.getItem('dnd-spell-list-theme')).toBe('dark');
+  unmount();
+
+  const reopened = render(<App />);
+  expect(screen.getByRole('button', {name: 'Theme: dark'})).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', {name: 'Theme: dark'}));
+  expect(window.localStorage.getItem('dnd-spell-list-theme')).toBe('light');
+  reopened.unmount();
+  render(<App />);
+  expect(screen.getByRole('button', {name: 'Theme: light'})).toBeInTheDocument();
+});
+
+test('falls back to light when the stored theme is invalid', () => {
+  onAuthStateChanged.mockImplementation((auth, callback) => {
+    callback(null);
+    return () => {};
+  });
+  window.localStorage.setItem('dnd-spell-list-theme', 'invalid');
+  const warning = jest.spyOn(console, 'warn').mockImplementation(() => {});
+  try {
+    render(<App />);
+    expect(screen.getByRole('button', {name: 'Theme: light'})).toBeInTheDocument();
+    expect(warning).toHaveBeenCalledWith('Ignoring an invalid saved theme.');
+  } finally {
+    warning.mockRestore();
+  }
+});
+
+test('keeps theme controls usable when browser storage is unavailable', () => {
+  onAuthStateChanged.mockImplementation((auth, callback) => {
+    callback(null);
+    return () => {};
+  });
+  const error = new Error('Storage unavailable');
+  const getItem = jest.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw error; });
+  const setItem = jest.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw error; });
+  const warning = jest.spyOn(console, 'warn').mockImplementation(() => {});
+  try {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', {name: 'Theme: light'}));
+    expect(screen.getByRole('button', {name: 'Theme: dark'})).toBeInTheDocument();
+    expect(warning).toHaveBeenCalledWith('Unable to read the saved theme.', error);
+    expect(warning).toHaveBeenCalledWith('Unable to save the theme.', error);
+  } finally {
+    getItem.mockRestore();
+    setItem.mockRestore();
+    warning.mockRestore();
+  }
 });
 
 test('writes saved and prepared spells in one batch', async () => {

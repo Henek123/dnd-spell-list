@@ -46,17 +46,15 @@ export default function Register(props) {
   }
 
   return (
-      <form onSubmit={handleRegister}>
-        <div className='wrapper'>
-          <label htmlFor='e-mail'>Your e-mail</label>
-          <button type='button' className='close-btn' aria-label='Close' onClick={() => props.setShowLogInModal(false)}>×</button>
-        </div>
+      <form className='auth-form' onSubmit={handleRegister}>
+        <label htmlFor='e-mail'>Email</label>
         <input 
           id='e-mail'
           type='email'
           name='email'
           required
-          placeholder='e-mail'
+          placeholder='you@example.com'
+          autoComplete='email'
           onChange={handleChange}
           value={user.email}
         />
@@ -67,7 +65,8 @@ export default function Register(props) {
           required 
           type='password'
           name='password'
-          placeholder='password'
+          placeholder='At least 6 characters'
+          autoComplete='new-password'
           onChange={handleChange}
           value={user.password}
         />
@@ -77,13 +76,16 @@ export default function Register(props) {
           required
           type='password'
           name='confirmPassword'
-          placeholder='confirm password'
+          placeholder='Confirm your password'
+          autoComplete='new-password'
+          aria-invalid={Boolean(passwordConfirmation)}
+          aria-describedby={passwordConfirmation ? 'password-confirmation-error' : undefined}
           onChange={handleChange}
           value={user.confirmPassword}
         />
-        {passwordConfirmation && <p className='error'>{passwordConfirmation}</p>}
+        {passwordConfirmation && <p id='password-confirmation-error' className='error' role='alert'>{passwordConfirmation}</p>}
         {registrationError && <p className='error' role='alert'>Couldn’t create an account. Check your email and password.</p>}
-        <button type='submit' disabled={isSubmitting}>{isSubmitting ? 'Creating account…' : 'Sign Up'}</button>
+        <button type='submit' className='auth-submit' disabled={isSubmitting}>{isSubmitting ? 'Creating account…' : 'Sign Up'}</button>
       </form>
   )
 }

@@ -10,6 +10,7 @@ dnd-spell-list is a React app that fetches D&D 5e 2024 spell data from the D&D 5
 * Paladin cannot be combined with cantrips or spell levels 6–9.
 * Spell details are fetched as cards approach the viewport or are expanded. School filters use the API's school search.
 * Fetched spell details are cached in the browser's local storage for 24 hours.
+* The selected light or dark theme is remembered in the browser.
 * Saved spells work for the current session without an account. Sign in to load and synchronize saved and prepared spells with Firebase Firestore.
 * Search saved spells or filter them by class and school. Sort by name within each level, or by level; sections show the number of matching and prepared spells and can be expanded independently.
 

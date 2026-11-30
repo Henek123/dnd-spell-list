@@ -41,17 +41,15 @@ export default function Login(props) {
   }
 
   return (
-      <form onSubmit={handleLogin}>
-        <div className='wrapper'>
-          <label htmlFor='e-mail'>Your e-mail</label>
-          <button type='button' className='close-btn' aria-label='Close' onClick={() => props.setShowLogInModal(false)}>×</button>
-        </div>
+      <form className='auth-form' onSubmit={handleLogin}>
+        <label htmlFor='e-mail'>Email</label>
         <input 
           id='e-mail'
           type='email'
           name='email'
           required
-          placeholder='e-mail'
+          placeholder='you@example.com'
+          autoComplete='email'
           onChange={handleChange}
           value={user.email}
         />
@@ -62,12 +60,13 @@ export default function Login(props) {
           required 
           type='password'
           name='password'
-          placeholder='password'
+          placeholder='Enter your password'
+          autoComplete='current-password'
           onChange={handleChange}
           value={user.password}
         />
         {error && <p className='error' role='alert'>Couldn’t sign in. Check your email and password.</p>}
-        <button type='submit' disabled={isSubmitting}>{isSubmitting ? 'Signing in…' : 'Log In'}</button>
+        <button type='submit' className='auth-submit' disabled={isSubmitting}>{isSubmitting ? 'Signing in…' : 'Log In'}</button>
       </form>
   )
 }

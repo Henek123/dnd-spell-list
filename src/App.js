@@ -20,6 +20,18 @@ const firebaseConfig = {
 const firebaseApp = initializeApp(firebaseConfig);
 const auth = getAuth(firebaseApp);
 const db = getFirestore(firebaseApp);
+const themeStorageKey = 'dnd-spell-list-theme';
+
+function readTheme() {
+  try {
+    const storedTheme = window.localStorage.getItem(themeStorageKey);
+    if (storedTheme === 'light' || storedTheme === 'dark') return storedTheme;
+    if (storedTheme !== null) console.warn('Ignoring an invalid saved theme.');
+  } catch (error) {
+    console.warn('Unable to read the saved theme.', error);
+  }
+  return 'light';
+}
 
 function App() {
   const [userUID, setUserUID] = React.useState(false);
@@ -33,7 +45,15 @@ function App() {
   const [showOverlay, setShowOverlay] = React.useState(false);
   const [savedSpells, setSavedSpells] = React.useState([]);
   const [preparedSpells, setPreparedSpells] = React.useState([]);
-  const [theme, setTheme] = React.useState('light');
+  const [theme, setTheme] = React.useState(readTheme);
+
+  React.useEffect(() => {
+    try {
+      window.localStorage.setItem(themeStorageKey, theme);
+    } catch (error) {
+      console.warn('Unable to save the theme.', error);
+    }
+  }, [theme]);
 
   React.useEffect(() => onAuthStateChanged(
     auth,
