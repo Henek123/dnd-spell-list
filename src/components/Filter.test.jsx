@@ -3,7 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import Filter from './Filter';
 
 test('allows multiple level selections', () => {
-  const handleClick = jest.fn();
+  const handleClick = vi.fn();
   render(<Filter handleClick={handleClick} />);
 
   fireEvent.click(screen.getByRole('button', {name: 'Cantrips'}));
@@ -20,7 +20,7 @@ test('allows multiple level selections', () => {
 });
 
 test('allows multiple class selections', () => {
-  const handleClick = jest.fn();
+  const handleClick = vi.fn();
   render(<Filter handleClick={handleClick} />);
 
   fireEvent.click(screen.getByRole('button', {name: 'Wizard'}));

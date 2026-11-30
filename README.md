@@ -19,6 +19,8 @@ dnd-spell-list is a React app that fetches D&D 5e 2024 spell data from the D&D 5
 
 ## Setup
 
+Use Node.js 22.22.2+ (22.x), 24.15.0+ (24.x), or 26+.
+
 1. Install dependencies:
 
    ```sh
@@ -37,6 +39,8 @@ dnd-spell-list is a React app that fetches D&D 5e 2024 spell data from the D&D 5
    REACT_APP_MEASUREMENT_ID=your-measurement-id
    ```
 
+   Vite is configured to expose the existing `REACT_APP_*` names to the client, so an existing `.env` file does not need to be renamed.
+
    Enable Email/Password authentication and configure Firestore in that Firebase project to use account registration, sign-in, and cloud spell sync. Password reset uses Firebase Authentication's password reset email template, which can be customized in the Firebase console.
 
 For GitHub Pages deployment, configure the same `REACT_APP_*` values as repository
@@ -45,9 +49,12 @@ Pages to deploy with GitHub Actions. Firebase web configuration is included in
 the public client build; protect data with Firebase Authentication and Firestore
 security rules rather than relying on these values being secret.
 
+The Firestore dependency's gRPC version is overridden to address npm audit
+advisories; revisit the override when Firebase updates its gRPC dependency.
+
 ## Project structure
 
-* `src/App.js` initializes Firebase and manages account, saved-spell, and theme state.
+* `src/App.jsx` initializes Firebase and manages account, saved-spell, and theme state.
 * `src/api/` handles spell API requests and detail caching.
 * `src/hooks/` contains shared spell-list and filter state.
 * `src/components/` contains the interface and its styles; tests live alongside the code they cover.
@@ -60,15 +67,18 @@ Run these commands from the project directory:
 ### `npm start`
 
 Runs the app in the development mode.
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+Open [http://localhost:5173](http://localhost:5173) to view it in your browser.
 
 ### `npm test`
 
 Runs the test suite.
 
+Run `npx vitest` for watch mode.
+
 ### `npm run build`
 
 Creates an optimized production build in the `build` directory.
+The production base path is `/dnd-spell-list/` for the project's GitHub Pages site.
 
 ## Used Technologies
 
@@ -76,6 +86,7 @@ Creates an optimized production build in the `build` directory.
 * HTML
 * CSS
 * React
+* Vite and Vitest
 * D&D 5e 2024 REST API
 * Axios
 * Firebase Authentication

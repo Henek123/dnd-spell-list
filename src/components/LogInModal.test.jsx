@@ -3,25 +3,25 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { createUserWithEmailAndPassword, sendPasswordResetEmail, signInWithEmailAndPassword } from 'firebase/auth';
 import LogInModal from './LogInModal';
 
-jest.mock('firebase/auth', () => ({
-  signInWithEmailAndPassword: jest.fn(),
-  createUserWithEmailAndPassword: jest.fn(),
-  sendPasswordResetEmail: jest.fn()
+vi.mock('firebase/auth', () => ({
+  signInWithEmailAndPassword: vi.fn(),
+  createUserWithEmailAndPassword: vi.fn(),
+  sendPasswordResetEmail: vi.fn()
 }));
 
 function renderModal(overrides = {}) {
   const props = {
     auth: {},
     userUID: false,
-    setUserUID: jest.fn(),
-    setShowLogInModal: jest.fn(),
+    setUserUID: vi.fn(),
+    setShowLogInModal: vi.fn(),
     ...overrides
   };
   return {props, ...render(<LogInModal {...props} />)};
 }
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
 });
 
 test('switches between login and registration and focuses the email field', () => {

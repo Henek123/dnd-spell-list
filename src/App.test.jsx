@@ -4,32 +4,32 @@ import {onAuthStateChanged} from 'firebase/auth';
 import {doc, getDoc, writeBatch} from 'firebase/firestore';
 import App from './App';
 
-jest.mock('firebase/app', () => ({initializeApp: jest.fn(() => ({}))}));
-jest.mock('firebase/auth', () => ({
-  getAuth: jest.fn(() => ({})),
-  onAuthStateChanged: jest.fn()
+vi.mock('firebase/app', () => ({initializeApp: vi.fn(() => ({}))}));
+vi.mock('firebase/auth', () => ({
+  getAuth: vi.fn(() => ({})),
+  onAuthStateChanged: vi.fn()
 }));
-jest.mock('firebase/firestore', () => ({
-  getFirestore: jest.fn(() => ({})),
-  doc: jest.fn((db, uid, name) => ({uid, name})),
-  getDoc: jest.fn(),
-  writeBatch: jest.fn()
+vi.mock('firebase/firestore', () => ({
+  getFirestore: vi.fn(() => ({})),
+  doc: vi.fn((db, uid, name) => ({uid, name})),
+  getDoc: vi.fn(),
+  writeBatch: vi.fn()
 }));
-jest.mock('./components/Header', () => props => (
+vi.mock('./components/Header', () => ({default: props => (
   <button type='button' onClick={() => props.setTheme(theme => theme === 'light' ? 'dark' : 'light')}>
     Theme: {props.theme}
   </button>
-));
-jest.mock('./components/Footer', () => () => null);
-jest.mock('./components/Main', () => props => (
+)}));
+vi.mock('./components/Footer', () => ({default: () => null}));
+vi.mock('./components/Main', () => ({default: props => (
   <>
     <button type='button' disabled={!props.canEditSavedSpells} onClick={() => props.addSavedSpell('Fireball')}>Save Fireball</button>
     <button type='button' disabled={!props.canEditSavedSpells} onClick={() => props.addSavedSpell('Mage Hand')}>Save Mage Hand</button>
   </>
-));
+)}));
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
   writeBatch.mockReset();
   window.localStorage.removeItem('dnd-spell-list-theme');
   onAuthStateChanged.mockImplementation((auth, callback) => {
@@ -65,7 +65,7 @@ test('falls back to light when the stored theme is invalid', () => {
     return () => {};
   });
   window.localStorage.setItem('dnd-spell-list-theme', 'invalid');
-  const warning = jest.spyOn(console, 'warn').mockImplementation(() => {});
+  const warning = vi.spyOn(console, 'warn').mockImplementation(() => {});
   try {
     render(<App />);
     expect(screen.getByRole('button', {name: 'Theme: light'})).toBeInTheDocument();
@@ -81,9 +81,9 @@ test('keeps theme controls usable when browser storage is unavailable', () => {
     return () => {};
   });
   const error = new Error('Storage unavailable');
-  const getItem = jest.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw error; });
-  const setItem = jest.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw error; });
-  const warning = jest.spyOn(console, 'warn').mockImplementation(() => {});
+  const getItem = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw error; });
+  const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw error; });
+  const warning = vi.spyOn(console, 'warn').mockImplementation(() => {});
   try {
     render(<App />);
     fireEvent.click(screen.getByRole('button', {name: 'Theme: light'}));
@@ -104,7 +104,7 @@ test('does not rewrite loaded spells until the user makes a change', async () =>
       ? {spells: ['Mage Hand']}
       : {prepared: ['Mage Hand']}
   }));
-  const batch = {set: jest.fn(), commit: jest.fn().mockResolvedValue()};
+  const batch = {set: vi.fn(), commit: vi.fn().mockResolvedValue()};
   writeBatch.mockReturnValue(batch);
   render(<App />);
 
@@ -126,8 +126,8 @@ test('an older save cannot clear the error from a newer save', async () => {
   const first = new Promise(resolve => { resolveFirst = resolve; });
   const second = new Promise((resolve, reject) => { rejectSecond = reject; });
   writeBatch
-    .mockReturnValueOnce({set: jest.fn(), commit: () => first})
-    .mockReturnValueOnce({set: jest.fn(), commit: () => second});
+    .mockReturnValueOnce({set: vi.fn(), commit: () => first})
+    .mockReturnValueOnce({set: vi.fn(), commit: () => second});
   render(<App />);
 
   await waitFor(() => expect(screen.getByRole('button', {name: 'Save Fireball'})).toBeEnabled());
@@ -144,7 +144,7 @@ test('an older save cannot clear the error from a newer save', async () => {
 
 test('retries failed cloud loads without writing until the collection changes', async () => {
   getDoc.mockRejectedValueOnce(new Error('Load failed'));
-  const batch = {set: jest.fn(), commit: jest.fn().mockResolvedValue()};
+  const batch = {set: vi.fn(), commit: vi.fn().mockResolvedValue()};
   writeBatch.mockReturnValue(batch);
   render(<App />);
 
@@ -158,8 +158,8 @@ test('retries failed cloud loads without writing until the collection changes', 
 });
 
 test('retries a failed cloud save', async () => {
-  const failedBatch = {set: jest.fn(), commit: jest.fn().mockRejectedValue(new Error('Save failed'))};
-  const retryBatch = {set: jest.fn(), commit: jest.fn().mockResolvedValue()};
+  const failedBatch = {set: vi.fn(), commit: vi.fn().mockRejectedValue(new Error('Save failed'))};
+  const retryBatch = {set: vi.fn(), commit: vi.fn().mockResolvedValue()};
   writeBatch.mockReturnValueOnce(failedBatch).mockReturnValueOnce(retryBatch);
   render(<App />);
 

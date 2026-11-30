@@ -3,9 +3,9 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import Spell from './Spell';
 import { getCachedSpell, getSpell } from '../api/spells';
 
-jest.mock('../api/spells', () => ({
-  getCachedSpell: jest.fn(),
-  getSpell: jest.fn()
+vi.mock('../api/spells', () => ({
+  getCachedSpell: vi.fn(),
+  getSpell: vi.fn()
 }));
 
 function renderSpell() {
@@ -14,8 +14,8 @@ function renderSpell() {
       spellIndex='fireball'
       nameSpell='Fireball'
       savedSpells={[]}
-      addSavedSpell={jest.fn()}
-      removeSavedSpell={jest.fn()}
+      addSavedSpell={vi.fn()}
+      removeSavedSpell={vi.fn()}
     />
   );
 }
@@ -94,12 +94,12 @@ test('uses unique detail panel IDs when the same spell is rendered twice', () =>
 
 test('allows saved spells to be prepared and unprepared using the labeled control', () => {
   getCachedSpell.mockReturnValue({name: 'Fireball', level: 3});
-  const addPreparedSpell = jest.fn();
-  const removePreparedSpell = jest.fn();
+  const addPreparedSpell = vi.fn();
+  const removePreparedSpell = vi.fn();
   const props = {
     saved: true, spellIndex: 'fireball', nameSpell: 'Fireball',
     savedSpells: ['Fireball'], preparedSpells: [], addPreparedSpell,
-    removePreparedSpell, removeSavedSpell: jest.fn()
+    removePreparedSpell, removeSavedSpell: vi.fn()
   };
   const {rerender} = render(<Spell {...props} />);
   const checkbox = screen.getByRole('checkbox', {name: 'Prepare Fireball'});

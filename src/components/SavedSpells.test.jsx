@@ -3,8 +3,8 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { getSpells } from '../api/spells';
 import SavedSpells from './SavedSpells';
 
-jest.mock('../api/spells', () => ({getSpells: jest.fn()}));
-jest.mock('./Spell', () => props => (
+vi.mock('../api/spells', () => ({getSpells: vi.fn()}));
+vi.mock('./Spell', () => ({default: props => (
   <div>
     <span>{props.nameSpell}</span>
     <button type='button' onClick={() => props.addPreparedSpell(props.nameSpell)}>Prepare {props.nameSpell}</button>
@@ -13,7 +13,7 @@ jest.mock('./Spell', () => props => (
       props.removePreparedSpell(props.nameSpell);
     }}>Remove {props.nameSpell}</button>
   </div>
-));
+)}));
 
 const spells = [
   {index: 'mage-hand', name: 'Mage Hand', level: 0},
@@ -32,7 +32,7 @@ function renderSaved(overrides = {}) {
       addPreparedSpell={name => setPreparedSpells(current => [...current, name])}
       removePreparedSpell={name => setPreparedSpells(current => current.filter(item => item !== name))}
       removeSavedSpell={name => setSavedSpells(current => current.filter(item => item !== name))}
-      setShowOverlay={jest.fn()}
+      setShowOverlay={vi.fn()}
       {...overrides}
     />;
   }
@@ -100,9 +100,9 @@ test('reports filter request errors and distinguishes empty results from an empt
   expect(await screen.findByRole('button', {name: /Level 3.*2 spells/})).toBeInTheDocument();
   unmount();
 
-  const {rerender} = render(<SavedSpells spellList={spells} savedSpells={[]} preparedSpells={[]} setShowOverlay={jest.fn()} />);
+  const {rerender} = render(<SavedSpells spellList={spells} savedSpells={[]} preparedSpells={[]} setShowOverlay={vi.fn()} />);
   expect(screen.getByText(/No saved spells yet/)).toBeInTheDocument();
-  rerender(<SavedSpells spellList={spells} savedSpells={['Fireball']} preparedSpells={[]} setShowOverlay={jest.fn()} />);
+  rerender(<SavedSpells spellList={spells} savedSpells={['Fireball']} preparedSpells={[]} setShowOverlay={vi.fn()} />);
   fireEvent.change(screen.getByRole('textbox', {name: 'Search saved spells'}), {target: {value: 'unknown'}});
   expect(screen.getByText(/No saved spells match/)).toBeInTheDocument();
 });
@@ -122,7 +122,7 @@ test('sorts levels and spell names using the search controls', () => {
 });
 
 test('focuses the close button and closes on Escape', () => {
-  const setShowOverlay = jest.fn();
+  const setShowOverlay = vi.fn();
   renderSaved({setShowOverlay});
   expect(screen.getByRole('button', {name: 'Close saved spells'})).toHaveFocus();
   fireEvent.keyDown(document, {key: 'Escape'});

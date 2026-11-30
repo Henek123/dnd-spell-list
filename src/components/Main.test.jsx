@@ -3,10 +3,10 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import Main from './Main';
 import { getCachedSpell, getSpell, getSpells } from '../api/spells';
 
-jest.mock('../api/spells', () => ({
-  getCachedSpell: jest.fn(() => null),
-  getSpells: jest.fn(),
-  getSpell: jest.fn()
+vi.mock('../api/spells', () => ({
+  getCachedSpell: vi.fn(() => null),
+  getSpells: vi.fn(),
+  getSpell: vi.fn()
 }));
 
 const spellList = [
@@ -18,13 +18,13 @@ function renderMain(overrides = {}) {
   return render(
     <Main
       savedSpells={[]}
-      addSavedSpell={jest.fn()}
-      removeSavedSpell={jest.fn()}
+      addSavedSpell={vi.fn()}
+      removeSavedSpell={vi.fn()}
       preparedSpells={[]}
-      addPreparedSpell={jest.fn()}
-      removePreparedSpell={jest.fn()}
+      addPreparedSpell={vi.fn()}
+      removePreparedSpell={vi.fn()}
       showOverlay={false}
-      setShowOverlay={jest.fn()}
+      setShowOverlay={vi.fn()}
       canEditSavedSpells={true}
       {...overrides}
     />
@@ -32,7 +32,7 @@ function renderMain(overrides = {}) {
 }
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
   getCachedSpell.mockImplementation(index => {
     const spell = spellList.find(item => item.index === index);
     return spell ? {...spell, school: {name: 'Evocation'}} : null;
@@ -228,11 +228,11 @@ test('starts with mobile filters closed and closes them when entering mobile vie
   let onChange;
   const media = {
     matches: true,
-    addEventListener: jest.fn((event, listener) => { onChange = listener; }),
-    removeEventListener: jest.fn()
+    addEventListener: vi.fn((event, listener) => { onChange = listener; }),
+    removeEventListener: vi.fn()
   };
   const original = window.matchMedia;
-  window.matchMedia = jest.fn(() => media);
+  window.matchMedia = vi.fn(() => media);
   try {
     const {unmount} = renderMain();
     await screen.findByText('Fireball');

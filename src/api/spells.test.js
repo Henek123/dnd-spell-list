@@ -1,8 +1,8 @@
 import axios from 'axios';
 import { getSpells, normalizeSpell } from './spells';
 
-jest.mock('axios', () => ({
-  create: jest.fn(() => ({get: jest.fn()}))
+vi.mock('axios', () => ({
+  default: {create: vi.fn(() => ({get: vi.fn()}))}
 }));
 
 const api = axios.create.mock.results[0].value;
