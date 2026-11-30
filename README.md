@@ -44,8 +44,9 @@ Use Node.js 22.22.2+ (22.x), 24.15.0+ (24.x), or 26+.
    Enable Email/Password authentication and configure Firestore in that Firebase project to use account registration, sign-in, and cloud spell sync. Password reset uses Firebase Authentication's password reset email template, which can be customized in the Firebase console.
 
 For GitHub Pages deployment, configure the same `REACT_APP_*` values as repository
-variables under Settings > Secrets and variables > Actions > Variables, and set
-Pages to deploy with GitHub Actions. Firebase web configuration is included in
+secrets under Settings > Secrets and variables > Actions > Secrets, or as
+environment secrets under Settings > Environments > github-pages. Enter each value
+without surrounding quotes, and set Pages to deploy with GitHub Actions. Firebase web configuration is included in
 the public client build; protect data with Firebase Authentication and Firestore
 security rules rather than relying on these values being secret.
 If Firebase initialization fails, the app displays a warning and remains usable
