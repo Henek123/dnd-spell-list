@@ -62,6 +62,7 @@ export default function Register(props) {
         />
         <label htmlFor='password'>Password</label>
         <input
+          id='password'
           minLength='6'
           required 
           type='password'

@@ -1,6 +1,14 @@
 import React from 'react'
 import './styles/Filter.css'
 
+function toggleSelection(setSelection, value) {
+  setSelection(previous => {
+    const next = new Set(previous);
+    next.has(value) ? next.delete(value) : next.add(value);
+    return next;
+  });
+}
+
 export default function LevelFilter(props) {
   const [levelFilter, setLevelFilter] = React.useState(new Set());
   const [classFilter, setClassFilter] = React.useState(new Set());
@@ -37,15 +45,8 @@ export default function LevelFilter(props) {
           key={level}
           value={level}
           disabled={disabled}
-          onClick={() => {
-            if (!disabled) {
-              setLevelFilter(previous => {
-                const next = new Set(previous);
-                next.has(level) ? next.delete(level) : next.add(level);
-                return next;
-              });
-            }
-          }}
+          aria-pressed={isSelected}
+          onClick={() => toggleSelection(setLevelFilter, level)}
         >
           {level > 0 ? `Level ${level}` : 'Cantrips'}
         </button>
@@ -65,15 +66,8 @@ export default function LevelFilter(props) {
           key={className}
           value={className}
           disabled={disabled}
-          onClick={() => {
-            if (!disabled) {
-              setClassFilter(previous => {
-                const next = new Set(previous);
-                next.has(className) ? next.delete(className) : next.add(className);
-                return next;
-              });
-            }
-          }}
+          aria-pressed={isSelected}
+          onClick={() => toggleSelection(setClassFilter, className)}
         >
           {className.charAt(0).toUpperCase() + className.slice(1)}
         </button>
@@ -89,13 +83,8 @@ export default function LevelFilter(props) {
           className={`filter-btn ${isSelected ? 'active' : ''}`}
           key={school}
           value={school}
-          onClick={() => {
-            setSchoolFilter(previous => {
-              const next = new Set(previous);
-              next.has(school) ? next.delete(school) : next.add(school);
-              return next;
-            });
-          }}
+          aria-pressed={isSelected}
+          onClick={() => toggleSelection(setSchoolFilter, school)}
         >
           {school}
         </button>

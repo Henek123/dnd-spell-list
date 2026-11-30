@@ -81,12 +81,11 @@ export default function Spell(props){
     }
 
     const spellName = spell ? spell.name : props.nameSpell;
-    const spellLevel = spell ? spell.level : props.level;
     const canEditSavedSpells = props.canEditSavedSpells !== false;
     const isPrepared = props.preparedSpells
         ? props.preparedSpells.includes(spellName)
         : false;
-    const detailsId = `spell-details-${props.spellIndex}`;
+    const detailsId = React.useId();
 
     function prepared(event){
         if(event.target.checked === true){
@@ -119,6 +118,7 @@ export default function Spell(props){
                             onChange={prepared}
                             className='prepared'
                             title='Is prepared'
+                            aria-label={`Prepare ${spellName}`}
                             type='checkbox'
                             disabled={!canEditSavedSpells}
                         />}
@@ -152,6 +152,7 @@ export default function Spell(props){
                             <button
                                 type='button'
                                 title='Add to saved spells'
+                                aria-label={`Add ${spellName} to saved spells`}
                                 className='not-saved add-remove-top'
                                 onClick={() => props.addSavedSpell(spellName)}
                                 disabled={!canEditSavedSpells}

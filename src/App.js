@@ -4,7 +4,7 @@ import './App.css';
 import Main from './components/Main.jsx';
 import Header from './components/Header.jsx';
 import React from 'react';
-import { getFirestore, doc, setDoc, getDoc } from 'firebase/firestore';
+import { getFirestore, doc, writeBatch, getDoc } from 'firebase/firestore';
 import Footer from './components/Footer.jsx';
 
 const firebaseConfig = {
@@ -97,14 +97,23 @@ function App() {
   }, [userUID, loadAttempt]);
 
   React.useEffect(() => {
-    if (!userUID || loadedUserUID !== userUID) return;
+    if (!userUID || loadedUserUID !== userUID) return undefined;
 
-    Promise.all([
-      setDoc(doc(db, userUID, 'saved-spells'), {spells: savedSpells}),
-      setDoc(doc(db, userUID, 'prepared-spells'), {prepared: preparedSpells})
-    ])
-      .then(() => setCloudDataError(null))
-      .catch(error => setCloudDataError(error));
+    let cancelled = false;
+    const batch = writeBatch(db);
+    batch.set(doc(db, userUID, 'saved-spells'), {spells: savedSpells});
+    batch.set(doc(db, userUID, 'prepared-spells'), {prepared: preparedSpells});
+    batch.commit()
+      .then(() => {
+        if (!cancelled) setCloudDataError(null);
+      })
+      .catch(error => {
+        if (!cancelled) setCloudDataError(error);
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, [userUID, loadedUserUID, savedSpells, preparedSpells, saveAttempt]);
 
   function toggleVisibility() {

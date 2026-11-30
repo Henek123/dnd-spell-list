@@ -1,0 +1,85 @@
+import React from 'react';
+import {getSpells} from '../api/spells';
+
+function useFilteredSpells(values, filterName) {
+    const [spells, setSpells] = React.useState(null);
+    const [isLoading, setIsLoading] = React.useState(false);
+    const [error, setError] = React.useState(null);
+
+    React.useEffect(() => {
+        if (values.length === 0) {
+            setSpells(null);
+            setIsLoading(false);
+            setError(null);
+            return undefined;
+        }
+
+        let cancelled = false;
+        setSpells(null);
+        setIsLoading(true);
+        setError(null);
+
+        Promise.all(values.map(value => getSpells({[filterName]: value})))
+            .then(lists => {
+                if (!cancelled) {
+                    const byIndex = new Map();
+                    lists.forEach(list => list.forEach(spell => {
+                        if (!byIndex.has(spell.index)) byIndex.set(spell.index, spell);
+                    }));
+                    setSpells([...byIndex.values()]);
+                }
+            })
+            .catch(error => {
+                if (!cancelled) setError(error);
+            })
+            .finally(() => {
+                if (!cancelled) setIsLoading(false);
+            });
+
+        return () => {
+            cancelled = true;
+        };
+    }, [values, filterName]);
+
+    return {spells, isLoading, error};
+}
+
+export default function useSpellLists(classes, schools) {
+    const [spellSummaries, setSpellSummaries] = React.useState([]);
+    const [isLoading, setIsLoading] = React.useState(true);
+    const [error, setError] = React.useState(null);
+    const classResults = useFilteredSpells(classes, 'className');
+    const schoolResults = useFilteredSpells(schools, 'school');
+
+    React.useEffect(() => {
+        let cancelled = false;
+
+        getSpells()
+            .then(spells => {
+                if (!cancelled) setSpellSummaries(spells);
+            })
+            .catch(error => {
+                if (!cancelled) setError(error);
+            })
+            .finally(() => {
+                if (!cancelled) setIsLoading(false);
+            });
+
+        return () => {
+            cancelled = true;
+        };
+    }, []);
+
+    const availableSpells = classes.length ? classResults.spells || [] : spellSummaries;
+    const schoolIndexes = schools.length
+        ? new Set((schoolResults.spells || []).map(spell => spell.index))
+        : null;
+
+    return {
+        spellSummaries,
+        availableSpells,
+        schoolIndexes,
+        isLoading: isLoading || classResults.isLoading || schoolResults.isLoading,
+        error: error || classResults.error || schoolResults.error
+    };
+}

@@ -106,21 +106,44 @@ h1{
     color: var(--color-surface);
 }
 @media screen and (max-width: 760px){
+    .header-btns{
+        min-width: 0;
+        gap: 4px;
+    }
+    .header button,
+    .header a,
+    .auth-status{
+        font-size: 0.75rem;
+    }
+    .auth-status{
+        margin-right: 4px;
+    }
     .log-in-btn,
     .log-out-btn,
     .saved-spells-btn,
     .return-btn{
-        margin-right: var(--spacing-sm);
+        margin-right: 4px;
         text-align: center;
     }
+    .log-in-btn,
+    .log-out-btn{
+        width: auto;
+    }
+    .saved-spells-btn{
+        width: 78px;
+    }
+    .theme-toggle-btn{
+        margin: 0;
+        padding: 4px;
+    }
     .logo{
-        height: 50px;
-        margin-top: 15px;
+        height: 40px;
+        margin: 4px;
     }
 }
 @media screen and (max-width: 400px){
-    .header > h1{
-        font-size: 22px;
+    .logo-container h1{
+        font-size: 18px;
         margin: auto;
     }
 }

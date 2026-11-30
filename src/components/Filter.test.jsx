@@ -10,6 +10,7 @@ test('allows multiple level selections', () => {
   fireEvent.click(screen.getByRole('button', {name: 'Level 3'}));
 
   expect(screen.getByRole('button', {name: 'Cantrips'})).toHaveClass('active');
+  expect(screen.getByRole('button', {name: 'Cantrips'})).toHaveAttribute('aria-pressed', 'true');
   expect(screen.getByRole('button', {name: 'Level 3'})).toHaveClass('active');
   expect(handleClick).toHaveBeenLastCalledWith({
     levels: [0, 3],

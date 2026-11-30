@@ -31,7 +31,6 @@ export default function SavedSpells(props) {
         key={spell.index}
         spellIndex={spell.index}
         nameSpell={spell.name}
-        level={spell.level}
         savedSpells={props.savedSpells}
         removeSavedSpell={props.removeSavedSpell}
         preparedSpells={props.preparedSpells}

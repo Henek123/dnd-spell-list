@@ -1,5 +1,5 @@
 import React from 'react';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import Main from './Main';
 import { getCachedSpell, getSpell, getSpells } from '../api/spells';
 
@@ -37,7 +37,8 @@ beforeEach(() => {
     const spell = spellList.find(item => item.index === index);
     return spell ? {...spell, school: {name: 'Evocation'}} : null;
   });
-  getSpells.mockImplementation(({className} = {}) => {
+  getSpells.mockImplementation(({school} = {}) => {
+    if (school) return Promise.resolve(spellList.filter(spell => spell.school.name === school));
     return Promise.resolve(spellList);
   });
   getSpell.mockImplementation((index) => {
@@ -134,7 +135,7 @@ test('does not reload class spells when only level or school filters change', as
   fireEvent.click(screen.getByRole('button', {name: 'Evocation'}));
 
   expect(getSpells.mock.calls.filter(([options]) => options && options.className)).toHaveLength(1);
-  expect(screen.getByText('Fireball')).toBeInTheDocument();
+  expect(await screen.findByText('Fireball')).toBeInTheDocument();
   expect(screen.queryByText('Mage Hand')).not.toBeInTheDocument();
 });
 
@@ -160,10 +161,55 @@ test('shows spells from any selected school (union logic)', async () => {
   await screen.findByText('Mage Hand');
 
   fireEvent.click(screen.getByRole('button', {name: 'Evocation'}));
-  expect(screen.getByText('Fireball')).toBeInTheDocument();
+  expect(await screen.findByText('Fireball')).toBeInTheDocument();
   expect(screen.queryByText('Mage Hand')).not.toBeInTheDocument();
 
   fireEvent.click(screen.getByRole('button', {name: 'Conjuration'}));
+  expect(await screen.findByText('Fireball')).toBeInTheDocument();
+  expect(await screen.findByText('Mage Hand')).toBeInTheDocument();
+});
+
+test('intersects selected classes with selected schools', async () => {
+  getSpells.mockImplementation(({className, school} = {}) => {
+    if (className) return Promise.resolve(spellList);
+    if (school) return Promise.resolve(spellList.filter(spell => spell.school.name === school));
+    return Promise.resolve(spellList);
+  });
+  renderMain();
+  await screen.findByText('Fireball');
+
+  fireEvent.click(screen.getByRole('button', {name: 'Wizard'}));
+  await waitFor(() => expect(getSpells).toHaveBeenCalledWith({className: 'wizard'}));
+  await waitFor(() => expect(screen.queryByText('Loading...')).not.toBeInTheDocument());
+  fireEvent.click(screen.getByRole('button', {name: 'Conjuration'}));
+
+  expect(await screen.findByText('Mage Hand')).toBeInTheDocument();
+  expect(screen.queryByText('Fireball')).not.toBeInTheDocument();
+});
+
+test('reports a school filter request failure', async () => {
+  getSpells.mockImplementation(({school} = {}) => (
+    school ? Promise.reject(new Error('School request failed')) : Promise.resolve(spellList)
+  ));
+  renderMain();
+  await screen.findByText('Fireball');
+
+  fireEvent.click(screen.getByRole('button', {name: 'Evocation'}));
+  expect(await screen.findByRole('alert')).toHaveTextContent('School request failed');
+});
+
+test('ignores a school response after that filter is cleared', async () => {
+  let resolveSchool;
+  getSpells.mockImplementation(({school} = {}) => (
+    school ? new Promise(resolve => { resolveSchool = resolve; }) : Promise.resolve(spellList)
+  ));
+  renderMain();
+  await screen.findByText('Fireball');
+
+  fireEvent.click(screen.getByRole('button', {name: 'Evocation'}));
+  fireEvent.click(screen.getByRole('button', {name: 'Evocation'}));
+  await act(async () => resolveSchool([spellList[0]]));
+
   expect(screen.getByText('Fireball')).toBeInTheDocument();
   expect(screen.getByText('Mage Hand')).toBeInTheDocument();
 });

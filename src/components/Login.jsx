@@ -1,6 +1,5 @@
 import React from 'react'
 import { signInWithEmailAndPassword } from 'firebase/auth';
-// import './styles/Login.css'
 
 export default function Login(props) {
 

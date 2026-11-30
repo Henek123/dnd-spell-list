@@ -6,10 +6,10 @@
 
 dnd-spell-list is a React app that fetches D&D 5e 2024 spell data from the D&D 5e API.
 
-* Spells are sorted by level, then by name. Search by spell name or filter by level and class.
+* Search by spell name, filter by level, class, or school, and choose a name or level sort order.
 * Paladin cannot be combined with cantrips or spell levels 6–9.
-* Spell details are fetched as cards approach the viewport and shown when expanded.
-* Fetched spell details are cached in the browser's local storage for 30 days.
+* Spell details are fetched as cards approach the viewport or are expanded. School filters use the API's school search.
+* Fetched spell details are cached in the browser's local storage for 24 hours.
 * Saved spells work for the current session without an account. Sign in to load and synchronize saved and prepared spells with Firebase Firestore.
 
 ## Setup
@@ -33,6 +33,12 @@ dnd-spell-list is a React app that fetches D&D 5e 2024 spell data from the D&D 5
    ```
 
    Enable Email/Password authentication and configure Firestore in that Firebase project to use account registration, sign-in, and cloud spell sync.
+
+For GitHub Pages deployment, configure the same `REACT_APP_*` values as repository
+variables under Settings > Secrets and variables > Actions > Variables, and set
+Pages to deploy with GitHub Actions. Firebase web configuration is included in
+the public client build; protect data with Firebase Authentication and Firestore
+security rules rather than relying on these values being secret.
 
 ## Available Scripts
 

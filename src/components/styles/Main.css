@@ -70,8 +70,6 @@
     background-color: var(--color-bg);
     align-content: flex-start;
     min-height: calc(100vh - var(--footer-height));
-    opacity: 1;
-    transition: opacity 400ms ease;
 }
 .spell-list > .spell-card{
     box-sizing: border-box;

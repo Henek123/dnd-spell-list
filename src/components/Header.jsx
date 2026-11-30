@@ -44,7 +44,7 @@ export default function Header(props){
                 }
             </div>
             <div className='header-btns'>
-                <button type='button' className='theme-toggle-btn' onClick={() => props.setTheme(prevTheme => prevTheme === 'light' ? 'dark' : 'light')}>
+                <button type='button' className='theme-toggle-btn' aria-label={props.theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme'} onClick={() => props.setTheme(prevTheme => prevTheme === 'light' ? 'dark' : 'light')}>
                     {props.theme === 'light' ? <Moon /> : <Sun />}
                 </button>
                 {props.authLoading ? <span className='auth-status'>Checking account…</span> :

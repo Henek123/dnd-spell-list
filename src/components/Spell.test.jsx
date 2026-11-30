@@ -13,7 +13,6 @@ function renderSpell() {
     <Spell
       spellIndex='fireball'
       nameSpell='Fireball'
-      level={3}
       savedSpells={[]}
       addSavedSpell={jest.fn()}
       removeSavedSpell={jest.fn()}
@@ -26,7 +25,7 @@ beforeEach(() => {
   getSpell.mockReset();
 });
 
-test('shows the school as soon as spell details load without expanding the card', async () => {
+test('shows the school when spell details load without expanding the card', async () => {
   let resolveSpell;
   getSpell.mockReturnValue(new Promise(resolve => {
     resolveSpell = resolve;
@@ -35,8 +34,6 @@ test('shows the school as soon as spell details load without expanding the card'
   renderSpell();
 
   await waitFor(() => expect(getSpell).toHaveBeenCalledWith('fireball'));
-  expect(screen.getByText('Loading…').closest('.spell-school'))
-    .toHaveTextContent('Loading…');
   expect(screen.queryByText('Loading spell details...')).not.toBeInTheDocument();
 
   await act(async () => {
@@ -82,4 +79,15 @@ test('bolds dice notation in spell descriptions', () => {
   expect(screen.getByText('8d6').tagName).toBe('B');
   expect(screen.getByText('2D4').tagName).toBe('B');
   expect(screen.getByText('1d6').tagName).toBe('B');
+});
+
+test('uses unique detail panel IDs when the same spell is rendered twice', () => {
+  getCachedSpell.mockReturnValue({name: 'Fireball', level: 3});
+  renderSpell();
+  renderSpell();
+
+  const buttons = screen.getAllByRole('button', {name: 'Show spell details'});
+  const ids = buttons.map(button => button.getAttribute('aria-controls'));
+  expect(ids[0]).not.toBe(ids[1]);
+  ids.forEach(id => expect(document.getElementById(id)).toBeInTheDocument());
 });

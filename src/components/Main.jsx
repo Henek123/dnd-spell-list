@@ -5,107 +5,40 @@ import Filter from './Filter.jsx'
 import Loading from './Loading.jsx';
 import SavedSpells from './SavedSpells.jsx';
 import SearchBar from './SearchBar.jsx';
-import {getSpells} from '../api/spells.js'
+import useSpellLists from '../hooks/useSpellLists';
 import { SlidersHorizontal, ChevronRight } from 'lucide-react';
 
 export default function Main(props){
     const [searched, setSearched] = React.useState('');
-    const [spellSummaries, setSpellSummaries] = React.useState([]);
-    const [isLoading, setIsLoading] = React.useState(true);
-    const [loadError, setLoadError] = React.useState(null);
     const [spellFilter, setSpellFilter] = React.useState({
         levels: [],
         classes: [],
         schools: []
     });
-    const [classSpells, setClassSpells] = React.useState(null);
-    const [isClassLoading, setIsClassLoading] = React.useState(false);
-    const [classLoadError, setClassLoadError] = React.useState(null);
     const [filtersVisible, setFiltersVisible] = React.useState(true);
     const [sortOption, setSortOption] = React.useState('name-asc');
+    const {spellSummaries, availableSpells, schoolIndexes, isLoading, error} =
+        useSpellLists(spellFilter.classes, spellFilter.schools);
 
     const updateSpellFilter = React.useCallback(nextFilter => {
         setSpellFilter(previous => {
             const sameClasses = previous.classes.length === nextFilter.classes.length &&
                 previous.classes.every((className, index) => className === nextFilter.classes[index]);
+            const sameSchools = previous.schools.length === nextFilter.schools.length &&
+                previous.schools.every((school, index) => school === nextFilter.schools[index]);
 
             return {
                 ...nextFilter,
-                classes: sameClasses ? previous.classes : nextFilter.classes
+                classes: sameClasses ? previous.classes : nextFilter.classes,
+                schools: sameSchools ? previous.schools : nextFilter.schools
             };
         });
     }, []);
 
-    React.useEffect(() => {
-        let cancelled = false;
-
-        async function loadSpells() {
-            try {
-                const spells = await getSpells();
-                if (!cancelled) setSpellSummaries(spells);
-            } catch (error) {
-                if (!cancelled) setLoadError(error);
-            } finally {
-                if (!cancelled) setIsLoading(false);
-            }
-        }
-
-        loadSpells();
-
-        return () => {
-            cancelled = true;
-        };
-    }, []);
-
-    React.useEffect(() => {
-        if (spellFilter.classes.length === 0) {
-            setClassSpells(null);
-            setClassLoadError(null);
-            setIsClassLoading(false);
-            return undefined;
-        }
-
-        let cancelled = false;
-        setClassSpells(null);
-        setClassLoadError(null);
-        setIsClassLoading(true);
-
-        Promise.all(spellFilter.classes.map(className => getSpells({className})))
-            .then(classSpellLists => {
-                if (!cancelled) {
-                    // Collect spells from ANY selected class (union)
-                    const spellsByIndex = new Map();
-                    classSpellLists.forEach(spellList => {
-                        spellList.forEach(spell => {
-                            if (!spellsByIndex.has(spell.index)) {
-                                spellsByIndex.set(spell.index, spell);
-                            }
-                        });
-                    });
-
-                    setClassSpells([...spellsByIndex.values()]);
-                }
-            })
-            .catch(error => {
-                if (!cancelled) setClassLoadError(error);
-            })
-            .finally(() => {
-                if (!cancelled) setIsClassLoading(false);
-            });
-
-        return () => {
-            cancelled = true;
-        };
-    }, [spellFilter.classes]);
-
-    const availableSpells = spellFilter.classes.length > 0
-        ? classSpells || []
-        : spellSummaries;
-        
     const visibleSpells = availableSpells
         .filter(spell =>
             (spellFilter.levels.length === 0 || spellFilter.levels.includes(spell.level)) &&
-            (spellFilter.schools.length === 0 || (spell.school && spellFilter.schools.includes(spell.school.name))) &&
+            (!schoolIndexes || schoolIndexes.has(spell.index)) &&
             spell.name.toLowerCase().includes(searched)
         )
         .sort((a, b) => {
@@ -138,7 +71,6 @@ export default function Main(props){
             key={spell.index}
             spellIndex={spell.index}
             nameSpell={spell.name}
-            level={spell.level}
             savedSpells={props.savedSpells}
             addSavedSpell={props.addSavedSpell}
             removeSavedSpell={props.removeSavedSpell}
@@ -184,7 +116,7 @@ export default function Main(props){
                         {filterCount} Active
                     </p>
                 </div>
-                <SearchBar sortOption={sortOption} setSortOption={setSortOption} searched={searched} setSearched={setSearched} spellCount={list.length} />
+                <SearchBar sortOption={sortOption} setSortOption={setSortOption} setSearched={setSearched} spellCount={list.length} />
             </div>
             <aside
                 id='spell-filters'
@@ -195,10 +127,9 @@ export default function Main(props){
                 <Filter handleClick={updateSpellFilter} />
             </aside>
             <section className='spell-list'>
-                {(isLoading || isClassLoading) && <Loading />}
-                {(loadError || classLoadError) &&
-                    <p role='alert'>Couldn’t load spells: {(loadError || classLoadError).message}</p>}
-                {!isLoading && !isClassLoading && !loadError && !classLoadError &&
+                {isLoading && <Loading />}
+                {error && <p role='alert'>Couldn’t load spells: {error.message}</p>}
+                {!isLoading && !error &&
                     (list.length > 0 ? list : <h1 className='no-results'>No Results</h1>)}
             </section>
         </div>
