@@ -50,6 +50,7 @@ export default function Header(props){
                 {props.authLoading ? <span className='auth-status'>Checking account…</span> :
                 props.userUID ? 
                     <button type='button' className='log-out-btn' onClick={handleLogOut}>Log Out</button>:
+                props.auth &&
                     <button type='button' className='log-in-btn' onClick={() => setShowLogInModal(true)}>Log In</button>
                 }
                 <button

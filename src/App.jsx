@@ -17,10 +17,16 @@ const firebaseConfig = {
   measurementId: import.meta.env.REACT_APP_MEASUREMENT_ID
 };
 
-const firebaseApp = initializeApp(firebaseConfig);
-const auth = getAuth(firebaseApp);
-const db = getFirestore(firebaseApp);
 const themeStorageKey = 'dnd-spell-list-theme';
+
+function initializeFirebase() {
+  try {
+    const firebaseApp = initializeApp(firebaseConfig);
+    return {auth: getAuth(firebaseApp), db: getFirestore(firebaseApp), error: null};
+  } catch (error) {
+    return {auth: null, db: null, error};
+  }
+}
 
 function readTheme() {
   try {
@@ -34,8 +40,9 @@ function readTheme() {
 }
 
 function App() {
+  const [{auth, db, error: firebaseError}] = React.useState(initializeFirebase);
   const [userUID, setUserUID] = React.useState(false);
-  const [authLoading, setAuthLoading] = React.useState(true);
+  const [authLoading, setAuthLoading] = React.useState(!!auth);
   const [authError, setAuthError] = React.useState(null);
   const [cloudDataError, setCloudDataError] = React.useState(null);
   const [loadAttempt, setLoadAttempt] = React.useState(0);
@@ -56,18 +63,21 @@ function App() {
     }
   }, [theme]);
 
-  React.useEffect(() => onAuthStateChanged(
-    auth,
-    user => {
-      setUserUID(user ? user.uid : false);
-      setAuthError(null);
-      setAuthLoading(false);
-    },
-    error => {
-      setAuthError(error);
-      setAuthLoading(false);
-    }
-  ), []);
+  React.useEffect(() => {
+    if (!auth) return undefined;
+    return onAuthStateChanged(
+      auth,
+      user => {
+        setUserUID(user ? user.uid : false);
+        setAuthError(null);
+        setAuthLoading(false);
+      },
+      error => {
+        setAuthError(error);
+        setAuthLoading(false);
+      }
+    );
+  }, [auth]);
 
   React.useEffect(() => {
     if (!userUID) {
@@ -117,7 +127,7 @@ function App() {
     return () => {
       cancelled = true;
     };
-  }, [userUID, loadAttempt]);
+  }, [db, userUID, loadAttempt]);
 
   React.useEffect(() => {
     if (!userUID || loadedUserUID !== userUID) return undefined;
@@ -141,7 +151,7 @@ function App() {
     return () => {
       cancelled = true;
     };
-  }, [userUID, loadedUserUID, savedSpells, preparedSpells, saveAttempt]);
+  }, [db, userUID, loadedUserUID, savedSpells, preparedSpells, saveAttempt]);
 
   function toggleVisibility() {
     setShowOverlay(previous => !previous);
@@ -182,10 +192,12 @@ function App() {
         theme={theme}
         setTheme={setTheme}
       />
-      {(authError || cloudDataError) && <p className='app-error' role='alert'>
-        {authError
-          ? 'Unable to check your sign-in status.'
-          : `Unable to load or save your spells: ${cloudDataError.message}`}
+      {(firebaseError || authError || cloudDataError) && <p className='app-error' role='alert'>
+        {firebaseError
+          ? 'Account services are unavailable. You can still use spells as a guest. Check the Firebase configuration.'
+          : authError
+            ? 'Unable to check your sign-in status.'
+            : `Unable to load or save your spells: ${cloudDataError.message}`}
         {cloudDataError && userUID &&
           <button type='button' onClick={() => {
             if (loadedUserUID !== userUID) {

@@ -48,6 +48,9 @@ variables under Settings > Secrets and variables > Actions > Variables, and set
 Pages to deploy with GitHub Actions. Firebase web configuration is included in
 the public client build; protect data with Firebase Authentication and Firestore
 security rules rather than relying on these values being secret.
+If Firebase initialization fails, the app displays a warning and remains usable
+as a guest; login and cloud sync are unavailable until the configuration is fixed
+and the site is rebuilt and deployed.
 
 The Firestore dependency's gRPC version is overridden to address npm audit
 advisories; revisit the override when Firebase updates its gRPC dependency.

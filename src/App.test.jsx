@@ -1,6 +1,6 @@
 import React from 'react';
 import {act, fireEvent, render, screen, waitFor} from '@testing-library/react';
-import {onAuthStateChanged} from 'firebase/auth';
+import {getAuth, onAuthStateChanged} from 'firebase/auth';
 import {doc, getDoc, writeBatch} from 'firebase/firestore';
 import App from './App';
 
@@ -30,6 +30,7 @@ vi.mock('./components/Main', () => ({default: props => (
 
 beforeEach(() => {
   vi.clearAllMocks();
+  getAuth.mockImplementation(() => ({}));
   writeBatch.mockReset();
   window.localStorage.removeItem('dnd-spell-list-theme');
   onAuthStateChanged.mockImplementation((auth, callback) => {
@@ -38,6 +39,17 @@ beforeEach(() => {
   });
   doc.mockImplementation((db, uid, name) => ({uid, name}));
   getDoc.mockResolvedValue({exists: () => false});
+});
+
+test('allows guest use when Firebase initialization fails', () => {
+  getAuth.mockImplementation(() => { throw new Error('Invalid API key'); });
+  render(<App />);
+
+  expect(screen.getByRole('alert')).toHaveTextContent('Account services are unavailable');
+  expect(screen.getByRole('button', {name: 'Save Fireball'})).toBeEnabled();
+  fireEvent.click(screen.getByRole('button', {name: 'Save Fireball'}));
+  expect(onAuthStateChanged).not.toHaveBeenCalled();
+  expect(writeBatch).not.toHaveBeenCalled();
 });
 
 test('remembers the selected theme when the app is reopened', () => {
