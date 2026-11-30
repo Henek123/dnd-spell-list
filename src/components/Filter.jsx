@@ -1,5 +1,6 @@
 import React from 'react'
 import './styles/Filter.css'
+import { X } from 'lucide-react';
 
 function toggleSelection(setSelection, value) {
   setSelection(previous => {
@@ -13,7 +14,7 @@ export default function LevelFilter(props) {
   const [levelFilter, setLevelFilter] = React.useState(new Set());
   const [classFilter, setClassFilter] = React.useState(new Set());
   const [schoolFilter, setSchoolFilter] = React.useState(new Set());
-  const {handleClick} = props;
+  const {handleClick, onClose, showLevel = true} = props;
 
   const levels = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
   const classes = ['bard', 'cleric', 'druid', 'paladin', 'sorcerer', 'warlock', 'wizard'];
@@ -93,19 +94,24 @@ export default function LevelFilter(props) {
   }
 
   return (
-    <div id='filters' className='filters'>
+    <div className='filters'>
       <div className='header-filters'>
         <h3>Filters:</h3>
-        <button className='clear-btn' onClick={resetFilters}>
-          Clear
-        </button>
+        <div className='filter-header-actions'>
+          <button type='button' className='clear-btn' onClick={resetFilters}>
+            Clear
+          </button>
+          {onClose && <button type='button' className='filter-close-btn' aria-label='Close filters' onClick={onClose}>
+            <X aria-hidden='true' />
+          </button>}
+        </div>
       </div>
-      <div className='filter-level'>
+      {showLevel && <div className='filter-level'>
         <p className='filter-label'>Level:</p>
         <div className='filter-level-buttons'>
           {fillLevelButtons()}
         </div>
-      </div>
+      </div>}
       <div className='filter-class'>
         <p className='filter-label'>Class:</p>
         <div className='filter-class-buttons'>

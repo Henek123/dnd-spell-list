@@ -4,6 +4,7 @@ import { Search } from 'lucide-react';
 
 export default function SearchBar(props) {
     const [searchInput, setSearchInput] = React.useState('')
+    const sortingId = React.useId();
     function handleChange(event){
         const value = event.target.value;
         setSearchInput(value);
@@ -21,8 +22,8 @@ export default function SearchBar(props) {
                     className='search-bar'
                     type='text'
                     name='search bar'
-                    placeholder='Search spells by name...'
-                    aria-label='Search spells'
+                    placeholder={props.placeholder || 'Search spells by name...'}
+                    aria-label={props.searchLabel || 'Search spells'}
                     onChange={handleChange}
                     value={searchInput}
                 />
@@ -33,11 +34,11 @@ export default function SearchBar(props) {
                     {searchInput ? `Found ${props.spellCount} spells` : `Showing ${props.spellCount} spells` }
                 </p>
                 <span className='sorting'>
-                    <label htmlFor="spell-sorting">Sort by: </label>
+                    <label htmlFor={sortingId}>Sort by: </label>
                     <select 
                         name="spell-sorting" 
                         className="spell-sorting" 
-                        id="spell-sorting" 
+                        id={sortingId}
                         value={props.sortOption} 
                         onChange={e => props.setSortOption(e.target.value)}
                         >

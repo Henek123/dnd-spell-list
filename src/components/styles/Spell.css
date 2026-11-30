@@ -142,9 +142,76 @@
     fill: none;
     stroke: var(--color-text-secondary);
 }
-.prepared{
-    height: 20px;
-    width: 20px;
+.prepared-control{
+    position: relative;
+    display: inline-flex;
+    margin-bottom: 8px;
+}
+.prepared-control .prepared{
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+.prepared-content{
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 36px;
+    box-sizing: border-box;
+    padding: 5px 10px;
+    border: 2px solid var(--color-border);
+    border-radius: 8px;
+    color: var(--color-text-secondary);
+    background: var(--color-surface);
+    font-size: 0.8rem;
+    font-weight: 600;
+    transition: border-color 200ms ease, color 200ms ease, background-color 200ms ease;
+}
+.prepared-mark{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    box-sizing: border-box;
+    border: 2px solid var(--color-border);
+    border-radius: 5px;
+    color: var(--color-surface);
+}
+.prepared-mark svg{
+    width: 14px;
+    height: 14px;
+    opacity: 0;
+}
+.prepared:checked + .prepared-content{
+    border-color: var(--color-primary);
+    background: var(--color-accent-subtle);
+    color: var(--color-primary);
+}
+.prepared:checked + .prepared-content .prepared-mark{
+    border-color: var(--color-primary);
+    background: var(--color-primary);
+}
+.prepared:checked + .prepared-content .prepared-mark svg{
+    opacity: 1;
+}
+.prepared-control:hover .prepared:not(:disabled) + .prepared-content{
+    border-color: var(--color-primary);
+}
+.prepared:focus-visible + .prepared-content{
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+.prepared-control .prepared:disabled{
+    cursor: not-allowed;
+}
+.prepared:disabled + .prepared-content{
+    opacity: 0.55;
+    cursor: not-allowed;
 }
 .spell-card-actions{
     flex-direction: row-reverse;
@@ -170,6 +237,9 @@
     }
 }
 @media screen and (max-width: 760px){
+    .prepared-content{
+        min-height: 44px;
+    }
     .spell-card{
         max-width: 500px;
         width: 80%;
@@ -187,7 +257,22 @@
     }
 }
 @media (prefers-reduced-motion: reduce) {
-    .expander-icon {
+    .expander-icon,
+    .prepared-content {
         transition: none;
+    }
+}
+@media (forced-colors: active){
+    .prepared-control{
+        align-items: center;
+    }
+    .prepared-control .prepared{
+        position: static;
+        width: 20px;
+        height: 20px;
+        opacity: 1;
+    }
+    .prepared-mark{
+        display: none;
     }
 }

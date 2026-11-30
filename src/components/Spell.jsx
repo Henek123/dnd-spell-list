@@ -2,7 +2,7 @@ import React from 'react'
 import './styles/Spell.css'
 import {UnmountClosed} from 'react-collapse';
 import {getCachedSpell, getSpell} from '../api/spells.js'
-import { Bookmark, ChevronDown } from 'lucide-react';
+import { Bookmark, Check, ChevronDown } from 'lucide-react';
 
 const diceRollRegex = /(\b\d+d\d+\b)/gi;
 
@@ -113,15 +113,20 @@ export default function Spell(props){
             <div ref={cardRef} className={`spell-card`}>
                 <div className='spell-card-header'>
                     <div className='spell-name'>
-                        {props.saved && <input
-                            checked={isPrepared}
-                            onChange={prepared}
-                            className='prepared'
-                            title='Is prepared'
-                            aria-label={`Prepare ${spellName}`}
-                            type='checkbox'
-                            disabled={!canEditSavedSpells}
-                        />}
+                        {props.saved && <label className='prepared-control' title='Is prepared'>
+                            <input
+                                checked={isPrepared}
+                                onChange={prepared}
+                                className='prepared'
+                                aria-label={`Prepare ${spellName}`}
+                                type='checkbox'
+                                disabled={!canEditSavedSpells}
+                            />
+                            <span className='prepared-content' aria-hidden='true'>
+                                <span className='prepared-mark'><Check /></span>
+                                Prepared
+                            </span>
+                        </label>}
                         <h2>{spellName}</h2>
                     </div>
                     <div className='spell-card-actions'>

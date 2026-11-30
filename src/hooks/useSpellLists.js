@@ -1,7 +1,26 @@
 import React from 'react';
 import {getSpells} from '../api/spells';
 
-function useFilteredSpells(values, filterName) {
+export function useSpellFilter() {
+    const [spellFilter, setSpellFilter] = React.useState({levels: [], classes: [], schools: []});
+    const updateSpellFilter = React.useCallback(nextFilter => {
+        setSpellFilter(previous => {
+            const sameClasses = previous.classes.length === nextFilter.classes.length &&
+                previous.classes.every((className, index) => className === nextFilter.classes[index]);
+            const sameSchools = previous.schools.length === nextFilter.schools.length &&
+                previous.schools.every((school, index) => school === nextFilter.schools[index]);
+
+            return {
+                ...nextFilter,
+                classes: sameClasses ? previous.classes : nextFilter.classes,
+                schools: sameSchools ? previous.schools : nextFilter.schools
+            };
+        });
+    }, []);
+    return [spellFilter, updateSpellFilter];
+}
+
+export function useFilteredSpells(values, filterName) {
     const [spells, setSpells] = React.useState(null);
     const [isLoading, setIsLoading] = React.useState(false);
     const [error, setError] = React.useState(null);
@@ -80,6 +99,8 @@ export default function useSpellLists(classes, schools) {
         availableSpells,
         schoolIndexes,
         isLoading: isLoading || classResults.isLoading || schoolResults.isLoading,
-        error: error || classResults.error || schoolResults.error
+        error: error || classResults.error || schoolResults.error,
+        summaryLoading: isLoading,
+        summaryError: error
     };
 }

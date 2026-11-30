@@ -79,14 +79,29 @@ test('hides the filter sidebar without hiding the search bar', async () => {
   await screen.findByText('Fireball');
 
   const searchBar = screen.getByRole('textbox', {name: 'Search spells'});
+  const filterSidebar = screen.getByRole('complementary', {name: 'Spell filters'});
+  
   fireEvent.click(screen.getByRole('button', {name: 'Hide filters'}));
 
-  expect(screen.queryByRole('complementary', {name: 'Spell filters'})).not.toBeInTheDocument();
+  expect(filterSidebar).toHaveClass('filter-sidebar');
+  expect(filterSidebar).not.toHaveClass('filter-visible');
   expect(searchBar).toBeInTheDocument();
   expect(screen.getByRole('button', {name: 'Show filters'})).toHaveAttribute('aria-expanded', 'false');
 
   fireEvent.click(screen.getByRole('button', {name: 'Show filters'}));
-  expect(screen.getByRole('complementary', {name: 'Spell filters'})).toBeInTheDocument();
+  expect(filterSidebar).toHaveClass('filter-visible');
+});
+
+test('closes filters from the panel without clearing selections', async () => {
+  renderMain();
+  await screen.findByText('Fireball');
+
+  fireEvent.click(screen.getByRole('button', {name: 'Level 3'}));
+  fireEvent.click(screen.getByRole('button', {name: 'Close filters', hidden: true}));
+  expect(screen.getByRole('button', {name: 'Show filters'})).toHaveAttribute('aria-expanded', 'false');
+
+  fireEvent.click(screen.getByRole('button', {name: 'Show filters'}));
+  expect(screen.getByRole('button', {name: 'Level 3'})).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('shows spells from any selected class (union logic)', async () => {

@@ -2,38 +2,19 @@ import React from 'react'
 import Spell from './Spell.jsx';
 import './styles/Main.css'
 import Filter from './Filter.jsx'
+import FilterToggle from './FilterToggle.jsx';
 import Loading from './Loading.jsx';
 import SavedSpells from './SavedSpells.jsx';
 import SearchBar from './SearchBar.jsx';
-import useSpellLists from '../hooks/useSpellLists';
-import { SlidersHorizontal, ChevronRight } from 'lucide-react';
+import useSpellLists, { useSpellFilter } from '../hooks/useSpellLists';
 
 export default function Main(props){
     const [searched, setSearched] = React.useState('');
-    const [spellFilter, setSpellFilter] = React.useState({
-        levels: [],
-        classes: [],
-        schools: []
-    });
+    const [spellFilter, updateSpellFilter] = useSpellFilter();
     const [filtersVisible, setFiltersVisible] = React.useState(true);
     const [sortOption, setSortOption] = React.useState('name-asc');
-    const {spellSummaries, availableSpells, schoolIndexes, isLoading, error} =
+    const {spellSummaries, availableSpells, schoolIndexes, isLoading, error, summaryLoading, summaryError} =
         useSpellLists(spellFilter.classes, spellFilter.schools);
-
-    const updateSpellFilter = React.useCallback(nextFilter => {
-        setSpellFilter(previous => {
-            const sameClasses = previous.classes.length === nextFilter.classes.length &&
-                previous.classes.every((className, index) => className === nextFilter.classes[index]);
-            const sameSchools = previous.schools.length === nextFilter.schools.length &&
-                previous.schools.every((school, index) => school === nextFilter.schools[index]);
-
-            return {
-                ...nextFilter,
-                classes: sameClasses ? previous.classes : nextFilter.classes,
-                schools: sameSchools ? previous.schools : nextFilter.schools
-            };
-        });
-    }, []);
 
     const visibleSpells = availableSpells
         .filter(spell =>
@@ -87,6 +68,8 @@ export default function Main(props){
         <div className={`container${filtersVisible ? '' : ' filters-collapsed'}`}>
             {props.showOverlay && <SavedSpells
                 spellList={spellSummaries}
+                isLoading={summaryLoading}
+                error={summaryError}
                 savedSpells={props.savedSpells}
                 removeSavedSpell={props.removeSavedSpell}
                 setShowOverlay={props.setShowOverlay}
@@ -96,35 +79,17 @@ export default function Main(props){
                 canEditSavedSpells={props.canEditSavedSpells}
             />}
             <div className='spell-controls'>
-                <div className='filters-header'>
-                    <button
-                        type='button'
-                        className='filter-toggle'
-                        aria-label={filtersVisible ? 'Hide filters' : 'Show filters'}
-                        aria-expanded={filtersVisible}
-                        aria-controls='spell-filters'
-                        onClick={() => setFiltersVisible(visible => !visible)}
-                    >
-                        <SlidersHorizontal aria-hidden='true' />
-                        <span style={{margin: '0.1rem'}}>Filters</span>
-                        <ChevronRight
-                            className={`expander-icon ${filtersVisible ? '' : 'is-expanded'}`}
-                            aria-hidden='true'
-                        />
-                    </button>
-                    <p className='filter-count'>
-                        {filterCount} Active
-                    </p>
-                </div>
+                <FilterToggle visible={filtersVisible} onToggle={() => setFiltersVisible(visible => !visible)}
+                    controlsId='spell-filters' count={filterCount} />
                 <SearchBar sortOption={sortOption} setSortOption={setSortOption} setSearched={setSearched} spellCount={list.length} />
             </div>
+            {filtersVisible && <div className='filter-overlay' onClick={() => setFiltersVisible(false)} />}
             <aside
                 id='spell-filters'
-                className='filter-sidebar'
+                className={`filter-sidebar${filtersVisible ? ' filter-visible' : ''}`}
                 aria-label='Spell filters'
-                hidden={!filtersVisible}
             >
-                <Filter handleClick={updateSpellFilter} />
+                <Filter handleClick={updateSpellFilter} onClose={() => setFiltersVisible(false)} />
             </aside>
             <section className='spell-list'>
                 {isLoading && <Loading />}

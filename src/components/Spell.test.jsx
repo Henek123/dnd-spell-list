@@ -91,3 +91,26 @@ test('uses unique detail panel IDs when the same spell is rendered twice', () =>
   expect(ids[0]).not.toBe(ids[1]);
   ids.forEach(id => expect(document.getElementById(id)).toBeInTheDocument());
 });
+
+test('allows saved spells to be prepared and unprepared using the labeled control', () => {
+  getCachedSpell.mockReturnValue({name: 'Fireball', level: 3});
+  const addPreparedSpell = jest.fn();
+  const removePreparedSpell = jest.fn();
+  const props = {
+    saved: true, spellIndex: 'fireball', nameSpell: 'Fireball',
+    savedSpells: ['Fireball'], preparedSpells: [], addPreparedSpell,
+    removePreparedSpell, removeSavedSpell: jest.fn()
+  };
+  const {rerender} = render(<Spell {...props} />);
+  const checkbox = screen.getByRole('checkbox', {name: 'Prepare Fireball'});
+  fireEvent.click(screen.getByText('Prepared'));
+  expect(addPreparedSpell).toHaveBeenCalledWith('Fireball');
+
+  rerender(<Spell {...props} preparedSpells={['Fireball']} />);
+  expect(checkbox).toBeChecked();
+  fireEvent.click(checkbox);
+  expect(removePreparedSpell).toHaveBeenCalledWith('Fireball');
+
+  rerender(<Spell {...props} canEditSavedSpells={false} />);
+  expect(checkbox).toBeDisabled();
+});
